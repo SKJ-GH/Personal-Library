@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Personal Library Catalog</title>
+  <meta name="theme-color" content="#2d6a4f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="My Library" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --text: #1f2421;
+      --muted: #666c68;
+      --border: #e6e3dc;
+      --accent: #2d6a4f;
+      --accent-soft: #e9f3ee;
+      --accent-hover: #245640;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom)) 16px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding-top: 24px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .title-group h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .sync-status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+      display: inline-block;
+    }
+    .status-dot.live { background: var(--accent); }
+    .status-dot.syncing { background: #d97706; }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover { background: #f3f1ec; }
+    .icon-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Stats Bar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      flex: 1 1 220px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+    }
+    .search-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.12);
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #f3f1ec; }
+    .btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Shelf Accordions */
+    .shelf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    details.shelf {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.shelf summary {
+      list-style: none;
+      padding: 15px 18px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    details.shelf summary::-webkit-details-marker { display: none; }
+    details.shelf summary:hover { background: #fcfbf9; }
+
+    .shelf-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chevron {
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+    details.shelf[open] .chevron {
+      transform: rotate(90deg);
+    }
+
+    .shelf-name {
+      font-family: Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .shelf-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .count-pill {
+      background: #f2f0ea;
+      color: var(--text);
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: #fbfaf7;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    td {
+      padding: 11px 18px;
+      border-bottom: 1px solid #f0ede6;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .book-title { font-weight: 500; color: var(--text); }
+    .book-author { color: var(--muted); }
+
+    .col-top100 { width: 120px; text-align: right; }
+    th.col-top100 { text-align: right; }
+
+    .badge-top100 {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .badge-none {
+      color: #b5b8b4;
+      font-size: 0.85rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Settings Modal */
+    dialog {
+      margin: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      max-width: 480px;
+      width: calc(100% - 32px);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+
+    dialog h2 {
+      font-family: Georgia, serif;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    dialog p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    dialog label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    dialog input[type="url"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat-card.wide { grid-column: span 2; }
+      header { flex-direction: column; }
+      .header-actions { width: 100%; justify-content: flex-start; }
+      th, td { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Personal Library</h1>
+        <div class="sync-status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Loading catalog...</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="syncBtn" title="Sync from Google Sheet">↻ Sync</button>
+        <button class="icon-btn" id="settingsBtn" title="Sheet Settings">⚙</button>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Books</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Shelves</div>
+        <div class="stat-value" id="statShelves">0</div>
+      </div>
+      <div class="stat-card wide">
+        <div class="stat-label">Penguin Top 100</div>
+        <div class="stat-value"><span id="statTop100">0</span> <span style="font-size:0.9rem;font-weight:400;color:var(--muted);">/ 100</span></div>
+        <div class="progress-track">
+          <div class="progress-fill" id="top100Bar" style="width:0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <input type="search" id="searchInput" class="search-box" placeholder="Search title, author, or shelf..." aria-label="Search library" />
+      <button class="btn" id="top100Toggle" aria-pressed="false">Top 100 Only</button>
+      <button class="btn" id="expandAllBtn">Expand All</button>
+    </section>
+
+    <main id="shelfList" class="shelf-list"></main>
+  </div>
+
+  <dialog id="settingsModal">
+    <h2>Google Sheet Sync</h2>
+    <p>Paste your published Google Sheet CSV URL (File → Share → Publish to web → Catalog → CSV), or leave the default URL if your sheet is shared as "Anyone with the link can view".</p>
+    <form method="dialog" id="settingsForm">
+      <label for="sheetUrlInput">Google Sheet CSV URL</label>
+      <input type="url" id="sheetUrlInput" required />
+      <div class="modal-actions">
+        <button type="button" class="btn" id="resetUrlBtn">Reset Default</button>
+        <button type="button" class="btn" id="cancelModalBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save &amp; Sync</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Catalog";
+    const STORAGE_KEY_BOOKS = 'personal_library_books_v1';
+    const STORAGE_KEY_URL = 'personal_library_sheet_url_v1';
+    const STORAGE_KEY_SYNCED = 'personal_library_last_synced_v1';
+
+    const FALLBACK_BOOKS = [{"shelf": "British Classics", "title": "Pride and Prejudice", "author": "Jane Austen", "top100": true, "rank": 1}, {"shelf": "British Classics", "title": "Sense and Sensibility", "author": "Jane Austen", "top100": true, "rank": 76}, {"shelf": "British Classics", "title": "Jane Eyre", "author": "Charlotte Brontë", "top100": true, "rank": 10}, {"shelf": "British Classics", "title": "Wuthering Heights", "author": "Emily Brontë", "top100": true, "rank": 71}, {"shelf": "British Classics", "title": "Alice in Wonderland", "author": "Lewis Carroll", "top100": false, "rank": null}, {"shelf": "British Classics", "title": "Robinson Crusoe", "author": "Daniel Defoe", "top100": false, "rank": null}, {"shelf": "British Classics", "title": "A Christmas Carol", "author": "Charles Dickens", "top100": true, "rank": 78}, {"shelf": "British Classics", "title": "A Tale of Two Cities", "author": "Charles Dickens", "top100": true, "rank": 57}, {"shelf": "British Classics", "title": "David Copperfield", "author": "Charles Dickens", "top100": true, "rank": 83}, {"shelf": "British Classics", "title": "Great Expectations", "author": "Charles Dickens", "top100": true, "rank": 33}, {"shelf": "British Classics", "title": "Hard Times", "author": "Charles Dickens", "top100": true, "rank": 100}, {"shelf": "British Classics", "title": "Oliver Twist", "author": "Charles Dickens", "top100": false, "rank": null}, {"shelf": "British Classics", "title": "Ulysses", "author": "James Joyce", "top100": true, "rank": 49}, {"shelf": "British Classics", "title": "Lady Chatterley's Lover", "author": "D. H. Lawrence", "top100": true, "rank": 46}, {"shelf": "British Classics", "title": "1984", "author": "George Orwell", "top100": true, "rank": 25}, {"shelf": "World Classics", "title": "Veena Poovu", "author": "Kumaran Asan", "top100": false, "rank": null}, {"shelf": "World Classics", "title": "Don Quixote", "author": "Miguel de Cervantes", "top100": true, "rank": 68}, {"shelf": "World Classics", "title": "Crime and Punishment", "author": "Fyodor Dostoyevsky", "top100": true, "rank": 11}, {"shelf": "World Classics", "title": "The Great Gatsby", "author": "F. Scott Fitzgerald", "top100": true, "rank": 3}, {"shelf": "World Classics", "title": "Les Misérables", "author": "Victor Hugo", "top100": true, "rank": 16}, {"shelf": "World Classics", "title": "To Kill a Mockingbird", "author": "Harper Lee", "top100": true, "rank": 2}, {"shelf": "World Classics", "title": "Moby-Dick", "author": "Herman Melville", "top100": true, "rank": 17}, {"shelf": "World Classics", "title": "Anna Karenina", "author": "Leo Tolstoy", "top100": true, "rank": 59}, {"shelf": "World Classics", "title": "War and Peace", "author": "Leo Tolstoy", "top100": true, "rank": 32}, {"shelf": "World Classics", "title": "The Adventures of Huckleberry Finn", "author": "Mark Twain", "top100": true, "rank": 73}, {"shelf": "World Classics", "title": "The Adventures of Tom Sawyer", "author": "Mark Twain", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "The Complete Sherlock Holmes Collection", "author": "Arthur Conan Doyle", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "The Lost World", "author": "Arthur Conan Doyle", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "The Count of Monte Cristo", "author": "Alexandre Dumas", "top100": true, "rank": 47}, {"shelf": "Mystery & Adventure", "title": "The Three Musketeers", "author": "Alexandre Dumas", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "Around the World in 80 Days", "author": "Jules Verne", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "The Invisible Man", "author": "H. G. Wells", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "The Time Machine", "author": "H. G. Wells", "top100": true, "rank": 63}, {"shelf": "Mystery & Adventure", "title": "The War of the Worlds", "author": "H. G. Wells", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "Jonathan Livingston Seagull", "author": "Richard Bach", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "How to Win Friends and Influence People", "author": "Dale Carnegie", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "The Alchemist", "author": "Paulo Coelho", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "Men Are from Mars, Women Are from Venus", "author": "John Gray", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "Zero to One", "author": "Peter Thiel", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "Bulletproof Memory", "author": "(Memory & Study Guide)", "top100": false, "rank": null}, {"shelf": "History & Biography", "title": "History of Cleopatra, Queen of Egypt", "author": "Jacob Abbott", "top100": false, "rank": null}, {"shelf": "History & Biography", "title": "Freedom at Midnight", "author": "Larry Collins & Dominique Lapierre", "top100": false, "rank": null}, {"shelf": "History & Biography", "title": "The Making of a Nation: The Beginnings of Israel's History", "author": "Charles Foster Kent", "top100": false, "rank": null}, {"shelf": "Religion & Faith", "title": "All About Jesus", "author": "(Christian Studies)", "top100": false, "rank": null}];
+
+    let books = [];
+    let onlyTop100 = false;
+    let allExpanded = false;
+
+    const shelfListEl = document.getElementById('shelfList');
+    const searchInput = document.getElementById('searchInput');
+    const top100Toggle = document.getElementById('top100Toggle');
+    const expandAllBtn = document.getElementById('expandAllBtn');
+    const syncBtn = document.getElementById('syncBtn');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const sheetUrlInput = document.getElementById('sheetUrlInput');
+    const settingsForm = document.getElementById('settingsForm');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const resetUrlBtn = document.getElementById('resetUrlBtn');
+
+    function getSheetUrl() {
+      return localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SHEET_URL;
+    }
+
+    // RFC-4180 CSV parser (supports quoted commas and newlines)
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (c === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (c === '"') {
+            inQuotes = false;
+          } else {
+            field += c;
+          }
+        } else {
+          if (c === '"') {
+            inQuotes = true;
+          } else if (c === ',') {
+            row.push(field.trim());
+            field = '';
+          } else if (c === '\n' || (c === '\r' && next === '\n')) {
+            if (c === '\r') i++;
+            row.push(field.trim());
+            if (row.some(cell => cell !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else if (c === '\r') {
+            row.push(field.trim());
+            if (row.some(cell => cell !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += c;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        if (row.some(cell => cell !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    function csvToBooks(csvText) {
+      const rows = parseCSV(csvText);
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map(h => h.toLowerCase());
+      const shelfIdx = headers.findIndex(h => h.includes('shelf') || h.includes('category'));
+      const titleIdx = headers.findIndex(h => h.includes('book') || h.includes('title'));
+      const authorIdx = headers.findIndex(h => h.includes('author'));
+      const top100Idx = headers.findIndex(h => h === 'top 100' || h.includes('top 100 list'));
+      const rankIdx = headers.findIndex(h => h.includes('rank'));
+
+      if (shelfIdx === -1 || titleIdx === -1) return [];
+
+      const parsed = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const shelf = r[shelfIdx] || 'Uncategorized';
+        const title = r[titleIdx] || '';
+        const author = authorIdx !== -1 ? (r[authorIdx] || '') : '';
+        if (!title) continue;
+
+        const rankRaw = rankIdx !== -1 ? (r[rankIdx] || '').replace(/[^0-9]/g, '') : '';
+        const rank = rankRaw ? parseInt(rankRaw, 10) : null;
+        const top100Raw = top100Idx !== -1 ? (r[top100Idx] || '').toLowerCase() : '';
+        const top100 = Boolean(rank) || top100Raw === 'yes' || top100Raw === 'true';
+
+        parsed.push({ shelf, title, author, top100, rank });
+      }
+      return parsed;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLowerCase();
+
+      // Update global stats from full library
+      const allShelves = new Set(books.map(b => b.shelf));
+      const totalTop100 = books.filter(b => b.top100).length;
+      document.getElementById('statTotal').textContent = books.length;
+      document.getElementById('statShelves').textContent = allShelves.size;
+      document.getElementById('statTop100').textContent = totalTop100;
+      document.getElementById('top100Bar').style.width = `${Math.min(100, totalTop100)}%`;
+
+      // Filter books
+      const filtered = books.filter(b => {
+        if (onlyTop100 && !b.top100) return false;
+        if (!query) return true;
+        return (
+          b.title.toLowerCase().includes(query) ||
+          b.author.toLowerCase().includes(query) ||
+          b.shelf.toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        shelfListEl.innerHTML = `<div class="empty-state">No books match your current filter.</div>`;
+        return;
+      }
+
+      // Group by shelf preserving order
+      const groups = new Map();
+      for (const b of filtered) {
+        if (!groups.has(b.shelf)) groups.set(b.shelf, []);
+        groups.get(b.shelf).push(b);
+      }
+
+      let idx = 0;
+      const htmlParts = [];
+      for (const [shelfName, items] of groups.entries()) {
+        const shouldOpen = allExpanded || Boolean(query) || onlyTop100 || idx === 0;
+        const rowsHtml = items.map(b => `
+          <tr>
+            <td class="book-title">${escapeHtml(b.title)}</td>
+            <td class="book-author">${escapeHtml(b.author)}</td>
+            <td class="col-top100">
+              ${b.top100
+                ? `<span class="badge-top100">${b.rank ? `Top 100 · #${b.rank}` : 'Top 100'}</span>`
+                : `<span class="badge-none">—</span>`}
+            </td>
+          </tr>
+        `).join('');
+
+        htmlParts.push(`
+          <details class="shelf" ${shouldOpen ? 'open' : ''}>
+            <summary>
+              <div class="shelf-title-wrap">
+                <span class="chevron">▶</span>
+                <span class="shelf-name">${escapeHtml(shelfName)}</span>
+              </div>
+              <div class="shelf-meta">
+                <span class="count-pill">${items.length} ${items.length === 1 ? 'book' : 'books'}</span>
+              </div>
+            </summary>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Book Name</th>
+                    <th>Author</th>
+                    <th class="col-top100">Top 100</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </details>
+        `);
+        idx++;
+      }
+
+      shelfListEl.innerHTML = htmlParts.join('');
+    }
+
+    function setStatus(state, message) {
+      statusDot.className = 'status-dot' + (state ? ' ' + state : '');
+      statusText.textContent = message;
+    }
+
+    async function syncFromSheet() {
+      const url = getSheetUrl();
+      syncBtn.disabled = true;
+      setStatus('syncing', 'Syncing with Google Sheet...');
+
+      try {
+        // Cache-busting param to ensure fresh data
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const text = await res.text();
+        // Guard against HTML login page returned when sheet is still private
+        if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+          throw new Error('Sheet is private — share or publish as CSV');
+        }
+
+        const parsed = csvToBooks(text);
+        if (parsed.length === 0) {
+          throw new Error('No books found in sheet');
+        }
+
+        books = parsed;
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(STORAGE_KEY_BOOKS, JSON.stringify(books));
+        localStorage.setItem(STORAGE_KEY_SYNCED, nowStr);
+        setStatus('live', `Synced with Google Sheet at ${nowStr}`);
+        render();
+      } catch (err) {
+        const lastSynced = localStorage.getItem(STORAGE_KEY_SYNCED);
+        if (lastSynced) {
+          setStatus('', `Offline / cached (last synced ${lastSynced})`);
+        } else {
+          setStatus('', `Using built-in snapshot (${err.message})`);
+        }
+      } finally {
+        syncBtn.disabled = false;
+      }
+    }
+
+    // Load cached or fallback immediately for instant paint
+    function init() {
+      try {
+        const cached = localStorage.getItem(STORAGE_KEY_BOOKS);
+        books = cached ? JSON.parse(cached) : FALLBACK_BOOKS;
+      } catch {
+        books = FALLBACK_BOOKS;
+      }
+      render();
+      syncFromSheet();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    searchInput.addEventListener('input', render);
+
+    top100Toggle.addEventListener('click', () => {
+      onlyTop100 = !onlyTop100;
+      top100Toggle.classList.toggle('active', onlyTop100);
+      top100Toggle.setAttribute('aria-pressed', String(onlyTop100));
+      render();
+    });
+
+    expandAllBtn.addEventListener('click', () => {
+      allExpanded = !allExpanded;
+      expandAllBtn.textContent = allExpanded ? 'Collapse All' : 'Expand All';
+      document.querySelectorAll('details.shelf').forEach(d => {
+        d.open = allExpanded;
+      });
+    });
+
+    syncBtn.addEventListener('click', syncFromSheet);
+
+    settingsBtn.addEventListener('click', () => {
+      sheetUrlInput.value = getSheetUrl();
+      settingsModal.showModal();
+    });
+
+    cancelModalBtn.addEventListener('click', () => settingsModal.close());
+
+    resetUrlBtn.addEventListener('click', () => {
+      sheetUrlInput.value = DEFAULT_SHEET_URL;
+    });
+
+    settingsForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newUrl = sheetUrlInput.value.trim();
+      if (newUrl) {
+        localStorage.setItem(STORAGE_KEY_URL, newUrl);
+      }
+      settingsModal.close();
+      syncFromSheet();
+    });
+
+    init();
+  </script>
+</body>
+</html>
