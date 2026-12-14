@@ -1,4 +1,4 @@
-const CACHE_NAME = 'personal-library-v1';
+const CACHE_NAME = 'personal-library-v2';
 const APP_SHELL = [
   './',
   './index.html',

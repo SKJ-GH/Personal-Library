@@ -148,17 +148,17 @@
       transition: width 0.3s ease;
     }
 
-    /* Controls */
+    /* Two-Row Controls */
     .controls {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 10px;
       margin-bottom: 20px;
     }
 
     .search-box {
-      flex: 1 1 220px;
-      padding: 10px 14px;
+      width: 100%;
+      padding: 11px 14px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--surface);
@@ -171,16 +171,26 @@
       box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.12);
     }
 
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
     .btn {
-      padding: 9px 14px;
+      padding: 9px 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .btn:hover { background: #f3f1ec; }
     .btn.active {
@@ -378,6 +388,7 @@
       .stat-card.wide { grid-column: span 2; }
       header { flex-direction: column; }
       .header-actions { width: 100%; justify-content: flex-start; }
+      .btn { font-size: 0.8rem; padding: 9px 6px; }
       th, td { padding: 10px 12px; }
     }
   </style>
@@ -418,8 +429,11 @@
 
     <section class="controls">
       <input type="search" id="searchInput" class="search-box" placeholder="Search title, author, or shelf..." aria-label="Search library" />
-      <button class="btn" id="top100Toggle" aria-pressed="false">Top 100 Only</button>
-      <button class="btn" id="expandAllBtn">Expand All</button>
+      <div class="action-row">
+        <button class="btn" id="top100Toggle" aria-pressed="false">Top 100 Only</button>
+        <button class="btn" id="recentToggle" aria-pressed="false">Recent</button>
+        <button class="btn" id="expandAllBtn">Expand All</button>
+      </div>
     </section>
 
     <main id="shelfList" class="shelf-list"></main>
@@ -441,19 +455,21 @@
 
   <script>
     const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Catalog";
-    const STORAGE_KEY_BOOKS = 'personal_library_books_v1';
+    const STORAGE_KEY_BOOKS = 'personal_library_books_v2';
     const STORAGE_KEY_URL = 'personal_library_sheet_url_v1';
     const STORAGE_KEY_SYNCED = 'personal_library_last_synced_v1';
 
-    const FALLBACK_BOOKS = [{"shelf": "British Classics", "title": "Pride and Prejudice", "author": "Jane Austen", "top100": true, "rank": 1}, {"shelf": "British Classics", "title": "Sense and Sensibility", "author": "Jane Austen", "top100": true, "rank": 76}, {"shelf": "British Classics", "title": "Jane Eyre", "author": "Charlotte Brontë", "top100": true, "rank": 10}, {"shelf": "British Classics", "title": "Wuthering Heights", "author": "Emily Brontë", "top100": true, "rank": 71}, {"shelf": "British Classics", "title": "Alice in Wonderland", "author": "Lewis Carroll", "top100": false, "rank": null}, {"shelf": "British Classics", "title": "Robinson Crusoe", "author": "Daniel Defoe", "top100": false, "rank": null}, {"shelf": "British Classics", "title": "A Christmas Carol", "author": "Charles Dickens", "top100": true, "rank": 78}, {"shelf": "British Classics", "title": "A Tale of Two Cities", "author": "Charles Dickens", "top100": true, "rank": 57}, {"shelf": "British Classics", "title": "David Copperfield", "author": "Charles Dickens", "top100": true, "rank": 83}, {"shelf": "British Classics", "title": "Great Expectations", "author": "Charles Dickens", "top100": true, "rank": 33}, {"shelf": "British Classics", "title": "Hard Times", "author": "Charles Dickens", "top100": true, "rank": 100}, {"shelf": "British Classics", "title": "Oliver Twist", "author": "Charles Dickens", "top100": false, "rank": null}, {"shelf": "British Classics", "title": "Ulysses", "author": "James Joyce", "top100": true, "rank": 49}, {"shelf": "British Classics", "title": "Lady Chatterley's Lover", "author": "D. H. Lawrence", "top100": true, "rank": 46}, {"shelf": "British Classics", "title": "1984", "author": "George Orwell", "top100": true, "rank": 25}, {"shelf": "World Classics", "title": "Veena Poovu", "author": "Kumaran Asan", "top100": false, "rank": null}, {"shelf": "World Classics", "title": "Don Quixote", "author": "Miguel de Cervantes", "top100": true, "rank": 68}, {"shelf": "World Classics", "title": "Crime and Punishment", "author": "Fyodor Dostoyevsky", "top100": true, "rank": 11}, {"shelf": "World Classics", "title": "The Great Gatsby", "author": "F. Scott Fitzgerald", "top100": true, "rank": 3}, {"shelf": "World Classics", "title": "Les Misérables", "author": "Victor Hugo", "top100": true, "rank": 16}, {"shelf": "World Classics", "title": "To Kill a Mockingbird", "author": "Harper Lee", "top100": true, "rank": 2}, {"shelf": "World Classics", "title": "Moby-Dick", "author": "Herman Melville", "top100": true, "rank": 17}, {"shelf": "World Classics", "title": "Anna Karenina", "author": "Leo Tolstoy", "top100": true, "rank": 59}, {"shelf": "World Classics", "title": "War and Peace", "author": "Leo Tolstoy", "top100": true, "rank": 32}, {"shelf": "World Classics", "title": "The Adventures of Huckleberry Finn", "author": "Mark Twain", "top100": true, "rank": 73}, {"shelf": "World Classics", "title": "The Adventures of Tom Sawyer", "author": "Mark Twain", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "The Complete Sherlock Holmes Collection", "author": "Arthur Conan Doyle", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "The Lost World", "author": "Arthur Conan Doyle", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "The Count of Monte Cristo", "author": "Alexandre Dumas", "top100": true, "rank": 47}, {"shelf": "Mystery & Adventure", "title": "The Three Musketeers", "author": "Alexandre Dumas", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "Around the World in 80 Days", "author": "Jules Verne", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "The Invisible Man", "author": "H. G. Wells", "top100": false, "rank": null}, {"shelf": "Mystery & Adventure", "title": "The Time Machine", "author": "H. G. Wells", "top100": true, "rank": 63}, {"shelf": "Mystery & Adventure", "title": "The War of the Worlds", "author": "H. G. Wells", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "Jonathan Livingston Seagull", "author": "Richard Bach", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "How to Win Friends and Influence People", "author": "Dale Carnegie", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "The Alchemist", "author": "Paulo Coelho", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "Men Are from Mars, Women Are from Venus", "author": "John Gray", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "Zero to One", "author": "Peter Thiel", "top100": false, "rank": null}, {"shelf": "Self-Improvement", "title": "Bulletproof Memory", "author": "(Memory & Study Guide)", "top100": false, "rank": null}, {"shelf": "History & Biography", "title": "History of Cleopatra, Queen of Egypt", "author": "Jacob Abbott", "top100": false, "rank": null}, {"shelf": "History & Biography", "title": "Freedom at Midnight", "author": "Larry Collins & Dominique Lapierre", "top100": false, "rank": null}, {"shelf": "History & Biography", "title": "The Making of a Nation: The Beginnings of Israel's History", "author": "Charles Foster Kent", "top100": false, "rank": null}, {"shelf": "Religion & Faith", "title": "All About Jesus", "author": "(Christian Studies)", "top100": false, "rank": null}];
+    const FALLBACK_BOOKS = [{"shelf": "British Classics", "title": "Pride and Prejudice", "author": "Jane Austen", "top100": true, "rank": 1, "revision": 1}, {"shelf": "British Classics", "title": "Sense and Sensibility", "author": "Jane Austen", "top100": true, "rank": 76, "revision": 1}, {"shelf": "British Classics", "title": "Jane Eyre", "author": "Charlotte Brontë", "top100": true, "rank": 10, "revision": 2}, {"shelf": "British Classics", "title": "Wuthering Heights", "author": "Emily Brontë", "top100": true, "rank": 71, "revision": 1}, {"shelf": "British Classics", "title": "Alice in Wonderland", "author": "Lewis Carroll", "top100": false, "rank": null, "revision": 2}, {"shelf": "British Classics", "title": "Robinson Crusoe", "author": "Daniel Defoe", "top100": false, "rank": null, "revision": 1}, {"shelf": "British Classics", "title": "A Christmas Carol", "author": "Charles Dickens", "top100": true, "rank": 78, "revision": 1}, {"shelf": "British Classics", "title": "A Tale of Two Cities", "author": "Charles Dickens", "top100": true, "rank": 57, "revision": 1}, {"shelf": "British Classics", "title": "David Copperfield", "author": "Charles Dickens", "top100": true, "rank": 83, "revision": 1}, {"shelf": "British Classics", "title": "Great Expectations", "author": "Charles Dickens", "top100": true, "rank": 33, "revision": 1}, {"shelf": "British Classics", "title": "Hard Times", "author": "Charles Dickens", "top100": true, "rank": 100, "revision": 1}, {"shelf": "British Classics", "title": "Oliver Twist", "author": "Charles Dickens", "top100": false, "rank": null, "revision": 1}, {"shelf": "British Classics", "title": "Ulysses", "author": "James Joyce", "top100": true, "rank": 49, "revision": 1}, {"shelf": "British Classics", "title": "Lady Chatterley's Lover", "author": "D. H. Lawrence", "top100": true, "rank": 46, "revision": 1}, {"shelf": "British Classics", "title": "1984", "author": "George Orwell", "top100": true, "rank": 25, "revision": 1}, {"shelf": "World Classics", "title": "Veena Poovu", "author": "Kumaran Asan", "top100": false, "rank": null, "revision": 1}, {"shelf": "World Classics", "title": "Don Quixote", "author": "Miguel de Cervantes", "top100": true, "rank": 68, "revision": 2}, {"shelf": "World Classics", "title": "Crime and Punishment", "author": "Fyodor Dostoyevsky", "top100": true, "rank": 11, "revision": 2}, {"shelf": "World Classics", "title": "The Great Gatsby", "author": "F. Scott Fitzgerald", "top100": true, "rank": 3, "revision": 2}, {"shelf": "World Classics", "title": "Les Misérables", "author": "Victor Hugo", "top100": true, "rank": 16, "revision": 1}, {"shelf": "World Classics", "title": "To Kill a Mockingbird", "author": "Harper Lee", "top100": true, "rank": 2, "revision": 1}, {"shelf": "World Classics", "title": "Moby-Dick", "author": "Herman Melville", "top100": true, "rank": 17, "revision": 2}, {"shelf": "World Classics", "title": "Anna Karenina", "author": "Leo Tolstoy", "top100": true, "rank": 59, "revision": 1}, {"shelf": "World Classics", "title": "War and Peace", "author": "Leo Tolstoy", "top100": true, "rank": 32, "revision": 2}, {"shelf": "World Classics", "title": "The Adventures of Huckleberry Finn", "author": "Mark Twain", "top100": true, "rank": 73, "revision": 1}, {"shelf": "World Classics", "title": "The Adventures of Tom Sawyer", "author": "Mark Twain", "top100": false, "rank": null, "revision": 2}, {"shelf": "Mystery & Adventure", "title": "The Complete Sherlock Holmes Collection", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "The Lost World", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "The Count of Monte Cristo", "author": "Alexandre Dumas", "top100": true, "rank": 47, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "The Three Musketeers", "author": "Alexandre Dumas", "top100": false, "rank": null, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "Around the World in 80 Days", "author": "Jules Verne", "top100": false, "rank": null, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "The Invisible Man", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "The Time Machine", "author": "H. G. Wells", "top100": true, "rank": 63, "revision": 2}, {"shelf": "Mystery & Adventure", "title": "The War of the Worlds", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 2}, {"shelf": "Self-Improvement", "title": "Jonathan Livingston Seagull", "author": "Richard Bach", "top100": false, "rank": null, "revision": 1}, {"shelf": "Self-Improvement", "title": "How to Win Friends and Influence People", "author": "Dale Carnegie", "top100": false, "rank": null, "revision": 1}, {"shelf": "Self-Improvement", "title": "The Alchemist", "author": "Paulo Coelho", "top100": false, "rank": null, "revision": 1}, {"shelf": "Self-Improvement", "title": "Men Are from Mars, Women Are from Venus", "author": "John Gray", "top100": false, "rank": null, "revision": 1}, {"shelf": "Self-Improvement", "title": "Zero to One", "author": "Peter Thiel", "top100": false, "rank": null, "revision": 1}, {"shelf": "Self-Improvement", "title": "Bulletproof Memory", "author": "(Memory & Study Guide)", "top100": false, "rank": null, "revision": 1}, {"shelf": "History & Biography", "title": "History of Cleopatra, Queen of Egypt", "author": "Jacob Abbott", "top100": false, "rank": null, "revision": 1}, {"shelf": "History & Biography", "title": "Freedom at Midnight", "author": "Larry Collins & Dominique Lapierre", "top100": false, "rank": null, "revision": 1}, {"shelf": "History & Biography", "title": "The Making of a Nation: The Beginnings of Israel's History", "author": "Charles Foster Kent", "top100": false, "rank": null, "revision": 1}, {"shelf": "Religion & Faith", "title": "All About Jesus", "author": "(Christian Studies)", "top100": false, "rank": null, "revision": 1}];
 
     let books = [];
     let onlyTop100 = false;
+    let onlyRecent = false;
     let allExpanded = false;
 
     const shelfListEl = document.getElementById('shelfList');
     const searchInput = document.getElementById('searchInput');
     const top100Toggle = document.getElementById('top100Toggle');
+    const recentToggle = document.getElementById('recentToggle');
     const expandAllBtn = document.getElementById('expandAllBtn');
     const syncBtn = document.getElementById('syncBtn');
     const statusDot = document.getElementById('statusDot');
@@ -528,6 +544,7 @@
       const authorIdx = headers.findIndex(h => h.includes('author'));
       const top100Idx = headers.findIndex(h => h === 'top 100' || h.includes('top 100 list'));
       const rankIdx = headers.findIndex(h => h.includes('rank'));
+      const revIdx = headers.findIndex(h => h.includes('revision') || h === 'rev');
 
       if (shelfIdx === -1 || titleIdx === -1) return [];
 
@@ -544,7 +561,10 @@
         const top100Raw = top100Idx !== -1 ? (r[top100Idx] || '').toLowerCase() : '';
         const top100 = Boolean(rank) || top100Raw === 'yes' || top100Raw === 'true';
 
-        parsed.push({ shelf, title, author, top100, rank });
+        const revRaw = revIdx !== -1 ? (r[revIdx] || '').replace(/[^0-9]/g, '') : '';
+        const revision = revRaw ? parseInt(revRaw, 10) : 1;
+
+        parsed.push({ shelf, title, author, top100, rank, revision });
       }
       return parsed;
     }
@@ -557,8 +577,19 @@
         .replace(/"/g, '&quot;');
     }
 
+    function getLatestRevision() {
+      if (books.length === 0) return 1;
+      return Math.max(...books.map(b => b.revision || 1));
+    }
+
     function render() {
       const query = searchInput.value.trim().toLowerCase();
+      const latestRev = getLatestRevision();
+      const recentCount = books.filter(b => (b.revision || 1) === latestRev).length;
+
+      // Update Recent button label with latest revision count
+      recentToggle.textContent = recentCount > 0 ? `Recent (${recentCount})` : 'Recent';
+      recentToggle.title = `Show books from latest revision (Rev ${latestRev})`;
 
       // Update global stats from full library
       const allShelves = new Set(books.map(b => b.shelf));
@@ -568,9 +599,10 @@
       document.getElementById('statTop100').textContent = totalTop100;
       document.getElementById('top100Bar').style.width = `${Math.min(100, totalTop100)}%`;
 
-      // Filter books
+      // Filter books (stackable filters)
       const filtered = books.filter(b => {
         if (onlyTop100 && !b.top100) return false;
+        if (onlyRecent && (b.revision || 1) !== latestRev) return false;
         if (!query) return true;
         return (
           b.title.toLowerCase().includes(query) ||
@@ -584,7 +616,7 @@
         return;
       }
 
-      // Group by shelf preserving order
+      // Group by shelf preserving order (empty shelves are automatically omitted)
       const groups = new Map();
       for (const b of filtered) {
         if (!groups.has(b.shelf)) groups.set(b.shelf, []);
@@ -594,7 +626,7 @@
       let idx = 0;
       const htmlParts = [];
       for (const [shelfName, items] of groups.entries()) {
-        const shouldOpen = allExpanded || Boolean(query) || onlyTop100 || idx === 0;
+        const shouldOpen = allExpanded || Boolean(query) || onlyTop100 || onlyRecent || idx === 0;
         const rowsHtml = items.map(b => `
           <tr>
             <td class="book-title">${escapeHtml(b.title)}</td>
@@ -649,13 +681,11 @@
       setStatus('syncing', 'Syncing with Google Sheet...');
 
       try {
-        // Cache-busting param to ensure fresh data
         const sep = url.includes('?') ? '&' : '?';
         const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const text = await res.text();
-        // Guard against HTML login page returned when sheet is still private
         if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
           throw new Error('Sheet is private — share or publish as CSV');
         }
@@ -683,7 +713,6 @@
       }
     }
 
-    // Load cached or fallback immediately for instant paint
     function init() {
       try {
         const cached = localStorage.getItem(STORAGE_KEY_BOOKS);
@@ -705,6 +734,13 @@
       onlyTop100 = !onlyTop100;
       top100Toggle.classList.toggle('active', onlyTop100);
       top100Toggle.setAttribute('aria-pressed', String(onlyTop100));
+      render();
+    });
+
+    recentToggle.addEventListener('click', () => {
+      onlyRecent = !onlyRecent;
+      recentToggle.classList.toggle('active', onlyRecent);
+      recentToggle.setAttribute('aria-pressed', String(onlyRecent));
       render();
     });
 
