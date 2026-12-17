@@ -28,16 +28,17 @@
       --bg: #faf9f6;
       --surface: #ffffff;
       --surface-alt: #fbfaf7;
+      --tabbar-bg: rgba(250, 249, 246, 0.88);
       --text: #1f2421;
       --muted: #666c68;
       --border: #e6e3dc;
       --row-border: #f0ede6;
       --accent: #2d6a4f;
       --accent-soft: #e9f3ee;
-      --accent-hover: #245640;
+      --gold: #c98a1c;
+      --spine-std: #d6d2c9;
       --pill-bg: #f2f0ea;
       --hover: #f3f1ec;
-      --badge-none: #b5b8b4;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
       --radius: 10px;
     }
@@ -46,16 +47,17 @@
       --bg: #141715;
       --surface: #1e2320;
       --surface-alt: #191d1a;
+      --tabbar-bg: rgba(20, 23, 21, 0.88);
       --text: #ecebe6;
       --muted: #9fa6a0;
       --border: #2d3530;
       --row-border: #262c28;
       --accent: #52b788;
       --accent-soft: #1c3329;
-      --accent-hover: #40916c;
+      --gold: #e0a943;
+      --spine-std: #3e4741;
       --pill-bg: #272e2a;
       --hover: #252b27;
-      --badge-none: #5c635e;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
 
@@ -71,7 +73,7 @@
       color: var(--text);
       line-height: 1.4;
       -webkit-font-smoothing: antialiased;
-      padding: env(safe-area-inset-top) 14px calc(20px + env(safe-area-inset-bottom)) 14px;
+      padding: env(safe-area-inset-top) 14px calc(76px + env(safe-area-inset-bottom)) 14px;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -87,7 +89,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .title-group {
@@ -96,7 +98,7 @@
 
     .title-group h1 {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.38rem;
+      font-size: 1.42rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text);
@@ -151,42 +153,12 @@
     .icon-btn:hover { background: var(--hover); }
     .icon-btn:disabled { opacity: 0.6; cursor: wait; }
 
-    /* Segmented Page Switcher (Library | Novels) */
-    .page-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--pill-bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 3px;
-      gap: 3px;
-      margin-bottom: 10px;
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 7px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: var(--shadow);
-    }
-
     /* Compact Single-Row Stats Bar */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
     }
     .stats-grid.two-col {
       grid-template-columns: repeat(2, 1fr);
@@ -247,7 +219,7 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      margin-bottom: 11px;
+      margin-bottom: 12px;
     }
 
     .search-box {
@@ -301,11 +273,11 @@
       font-weight: 600;
     }
 
-    /* Compact Shelf / Series Accordions */
+    /* Compact Shelf / Series Accordions with Subtitles */
     .shelf-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
 
     details.shelf {
@@ -323,6 +295,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       user-select: none;
       transition: background 0.15s;
     }
@@ -332,12 +305,13 @@
     .shelf-title-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
+      flex: 1;
     }
 
     .chevron {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       color: var(--muted);
       transition: transform 0.2s ease;
       display: inline-block;
@@ -347,10 +321,26 @@
       transform: rotate(90deg);
     }
 
+    .shelf-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
     .shelf-name {
       font-family: Georgia, serif;
       font-size: 0.96rem;
       font-weight: 700;
+      line-height: 1.22;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shelf-subtitle {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -372,66 +362,116 @@
       font-size: 0.72rem;
     }
 
-    .table-wrap {
-      overflow-x: auto;
+    /* Option 4: Slim Book Spine List */
+    .spine-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 7px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-bar {
+      width: 3px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .legend-bar.top100 { background: var(--accent); }
+    .legend-bar.recent { background: var(--gold); }
+    .legend-bar.std { background: var(--spine-std); }
+
+    .spine-list {
       border-top: 1px solid var(--border);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-    }
-
-    th {
-      text-align: left;
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      background: var(--surface-alt);
-      padding: 8px 14px;
-      border-bottom: 1px solid var(--border);
-      font-weight: 600;
-    }
-
-    td {
+    .spine-row {
+      display: flex;
+      align-items: stretch;
+      gap: 11px;
       padding: 9px 14px;
       border-bottom: 1px solid var(--row-border);
-      vertical-align: middle;
+    }
+    .spine-row:last-child { border-bottom: none; }
+
+    .spine-bar {
+      width: 4px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      background: var(--spine-std);
+    }
+    .spine-bar.top100 { background: var(--accent); }
+    .spine-bar.recent { background: var(--gold); }
+
+    .spine-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
-    tr:last-child td { border-bottom: none; }
+    .spine-line1 {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
 
-    .book-title { font-weight: 500; color: var(--text); }
-    .book-author { color: var(--muted); }
+    .book-title {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.3;
+    }
 
-    .col-num {
-      width: 44px;
+    .book-author {
+      font-size: 0.76rem;
       color: var(--muted);
-      font-weight: 600;
-      font-size: 0.8rem;
-      text-align: center;
+      margin-top: 2px;
     }
-    th.col-num { text-align: center; }
 
-    .col-top100 { width: 105px; text-align: right; }
-    th.col-top100 { text-align: right; }
-
-    .badge-top100 {
-      display: inline-block;
+    .badge-rank {
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 600;
       font-size: 0.72rem;
-      padding: 2px 8px;
+      padding: 1px 7px;
       border-radius: 99px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .badge-none {
-      color: var(--badge-none);
-      font-size: 0.8rem;
+    /* Novels Spine Row (Book # + Book Name only) */
+    .novel-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--row-border);
+    }
+    .novel-row:last-child { border-bottom: none; }
+
+    .novel-row .spine-bar {
+      height: 18px;
+    }
+
+    .novel-num {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 22px;
+      text-align: right;
+      flex-shrink: 0;
     }
 
     .empty-state {
@@ -444,14 +484,63 @@
       border-radius: var(--radius);
     }
 
-    .hidden {
-      display: none !important;
+    /* Native iOS-Style Fixed Bottom Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--tabbar-bg);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 16px calc(6px + env(safe-area-inset-bottom)) 16px;
+      z-index: 100;
     }
 
-    @media (max-width: 600px) {
-      th, td { padding: 8px 10px; }
-      .col-num { width: 36px; padding-left: 8px; padding-right: 4px; }
-      .col-top100 { width: 92px; }
+    .bottom-nav-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav-btn:hover {
+      color: var(--text);
+    }
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .nav-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
@@ -470,11 +559,6 @@
         <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌙</button>
       </div>
     </header>
-
-    <nav class="page-switcher" aria-label="Catalog sections">
-      <button class="tab-btn active" id="tabLibrary" type="button">Library</button>
-      <button class="tab-btn" id="tabNovels" type="button">Novels</button>
-    </nav>
 
     <section class="stats-grid" id="statsGrid">
       <div class="stat-card">
@@ -506,12 +590,31 @@
     <main id="shelfList" class="shelf-list"></main>
   </div>
 
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="tabLibrary" type="button" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span class="nav-label">Library</span>
+      </button>
+      <button class="nav-btn" id="tabNovels" type="button">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+        <span class="nav-label">Novels</span>
+      </button>
+    </div>
+  </nav>
+
   <script>
     const CATALOG_CSV_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Catalog";
     const NOVELS_CSV_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Novels";
 
-    const STORAGE_KEY_BOOKS = 'personal_library_books_v3';
-    const STORAGE_KEY_NOVELS = 'personal_library_novels_v1';
+    const STORAGE_KEY_BOOKS = 'personal_library_books_v4';
+    const STORAGE_KEY_NOVELS = 'personal_library_novels_v2';
     const STORAGE_KEY_SYNCED = 'personal_library_last_synced_v1';
     const STORAGE_KEY_THEME = 'personal_library_theme_v1';
 
@@ -701,10 +804,55 @@
       return Math.max(...list.map(item => item.revision || 1));
     }
 
+    function getAuthorLastName(author) {
+      if (!author) return '';
+      const trimmed = author.trim();
+      if (trimmed.startsWith('(') && trimmed.endsWith(')')) return '';
+      // Handle co-authors like "Larry Collins & Dominique Lapierre"
+      const primary = trimmed.split('&')[0].trim();
+      const parts = primary.split(/\s+/);
+      return parts[parts.length - 1] || '';
+    }
+
+    function buildShelfSubtitle(items) {
+      const top100Count = items.filter(b => b.top100).length;
+      const authorCounts = new Map();
+      for (const b of items) {
+        const last = getAuthorLastName(b.author);
+        if (!last) continue;
+        authorCounts.set(last, (authorCounts.get(last) || 0) + 1);
+      }
+      // Show top 3 most-represented authors (ties preserve shelf order)
+      const topAuthors = Array.from(authorCounts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(entry => entry[0]);
+
+      const parts = [];
+      if (top100Count > 0) parts.push(`${top100Count} Top 100`);
+      if (topAuthors.length > 0) parts.push(topAuthors.join(', '));
+      return parts.join(' · ');
+    }
+
+    function buildSeriesAuthorSubtitle(items) {
+      const seen = new Set();
+      const authors = [];
+      for (const n of items) {
+        const a = (n.author || '').trim();
+        if (a && !seen.has(a)) {
+          seen.add(a);
+          authors.push(a);
+        }
+      }
+      return authors.join(', ');
+    }
+
     function switchPage(page) {
       activePage = page;
       tabLibrary.classList.toggle('active', page === 'library');
       tabNovels.classList.toggle('active', page === 'novels');
+      tabLibrary.setAttribute('aria-current', page === 'library' ? 'page' : 'false');
+      tabNovels.setAttribute('aria-current', page === 'novels' ? 'page' : 'false');
 
       const st = pageState[page];
       searchInput.value = st.query;
@@ -734,6 +882,7 @@
       expandAllBtn.textContent = st.allExpanded ? 'Collapse All' : 'Expand All';
 
       render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function renderLibrary() {
@@ -743,7 +892,7 @@
       const recentCount = books.filter(b => (b.revision || 1) === latestRev).length;
 
       recentToggle.textContent = recentCount > 0 ? `Recent (${recentCount})` : 'Recent';
-      recentToggle.title = `Show books from latest revision (Rev ${latestRev})`;
+      recentToggle.title = `Show books from latest revision`;
 
       const allShelves = new Set(books.map(b => b.shelf));
       const totalTop100 = books.filter(b => b.top100).length;
@@ -779,41 +928,44 @@
 
       const htmlParts = [];
       for (const [shelfName, items] of groups.entries()) {
-        const rowsHtml = items.map(b => `
-          <tr>
-            <td class="book-title">${escapeHtml(b.title)}</td>
-            <td class="book-author">${escapeHtml(b.author)}</td>
-            <td class="col-top100">
-              ${b.top100
-                ? `<span class="badge-top100">${b.rank ? `Top 100 · #${b.rank}` : 'Top 100'}</span>`
-                : `<span class="badge-none">—</span>`}
-            </td>
-          </tr>
-        `).join('');
+        const subtitle = buildShelfSubtitle(items);
+        const rowsHtml = items.map(b => {
+          const isRecent = (b.revision || 1) === latestRev;
+          const spineClass = b.top100 ? 'top100' : (isRecent ? 'recent' : '');
+          return `
+            <div class="spine-row">
+              <div class="spine-bar ${spineClass}"></div>
+              <div class="spine-content">
+                <div class="spine-line1">
+                  <span class="book-title">${escapeHtml(b.title)}</span>
+                  ${b.top100 ? `<span class="badge-rank">${b.rank ? `#${b.rank}` : 'Top 100'}</span>` : ''}
+                </div>
+                ${b.author ? `<div class="book-author">${escapeHtml(b.author)}</div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
 
         htmlParts.push(`
           <details class="shelf" ${shouldOpen ? 'open' : ''}>
             <summary>
               <div class="shelf-title-wrap">
                 <span class="chevron">▶</span>
-                <span class="shelf-name">${escapeHtml(shelfName)}</span>
+                <div class="shelf-text">
+                  <span class="shelf-name">${escapeHtml(shelfName)}</span>
+                  ${subtitle ? `<span class="shelf-subtitle">${escapeHtml(subtitle)}</span>` : ''}
+                </div>
               </div>
               <div class="shelf-meta">
                 <span class="count-pill">${items.length} ${items.length === 1 ? 'book' : 'books'}</span>
               </div>
             </summary>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Book Name</th>
-                    <th>Author</th>
-                    <th class="col-top100">Top 100</th>
-                  </tr>
-                </thead>
-                <tbody>${rowsHtml}</tbody>
-              </table>
+            <div class="spine-legend">
+              <span class="legend-item"><span class="legend-bar top100"></span>Top 100</span>
+              <span class="legend-item"><span class="legend-bar recent"></span>Recent</span>
+              <span class="legend-item"><span class="legend-bar std"></span>Standard</span>
             </div>
+            <div class="spine-list">${rowsHtml}</div>
           </details>
         `);
       }
@@ -828,7 +980,7 @@
       const recentCount = novels.filter(n => (n.revision || 1) === latestRev).length;
 
       recentToggle.textContent = recentCount > 0 ? `Recent (${recentCount})` : 'Recent';
-      recentToggle.title = `Show novels from latest revision (Rev ${latestRev})`;
+      recentToggle.title = `Show novels from latest revision`;
 
       const allSeries = new Set(novels.map(n => n.series));
       statTotalEl.textContent = novels.length;
@@ -855,45 +1007,44 @@
         groups.get(n.series).push(n);
       }
 
-      // Collapsed by default unless searching, filtering, or Expand All is active
       const shouldOpen = st.allExpanded || Boolean(query) || st.onlyRecent;
 
       const htmlParts = [];
       for (const [seriesName, items] of groups.entries()) {
-        // Sort by Book # ascending inside each series
         items.sort((a, b) => (a.bookNum ?? 9999) - (b.bookNum ?? 9999));
+        const authorSubtitle = buildSeriesAuthorSubtitle(items);
 
-        const rowsHtml = items.map(n => `
-          <tr>
-            <td class="col-num">${n.bookNum !== null ? escapeHtml(n.bookNum) : '—'}</td>
-            <td class="book-title">${escapeHtml(n.title)}</td>
-            <td class="book-author">${escapeHtml(n.author)}</td>
-          </tr>
-        `).join('');
+        const rowsHtml = items.map(n => {
+          const isRecent = (n.revision || 1) === latestRev;
+          const spineClass = isRecent ? 'recent' : '';
+          return `
+            <div class="novel-row">
+              <div class="spine-bar ${spineClass}"></div>
+              <span class="novel-num">${n.bookNum !== null ? escapeHtml(n.bookNum) : '—'}</span>
+              <span class="book-title">${escapeHtml(n.title)}</span>
+            </div>
+          `;
+        }).join('');
 
         htmlParts.push(`
           <details class="shelf" ${shouldOpen ? 'open' : ''}>
             <summary>
               <div class="shelf-title-wrap">
                 <span class="chevron">▶</span>
-                <span class="shelf-name">${escapeHtml(seriesName)}</span>
+                <div class="shelf-text">
+                  <span class="shelf-name">${escapeHtml(seriesName)}</span>
+                  ${authorSubtitle ? `<span class="shelf-subtitle">${escapeHtml(authorSubtitle)}</span>` : ''}
+                </div>
               </div>
               <div class="shelf-meta">
                 <span class="count-pill">${items.length} ${items.length === 1 ? 'book' : 'books'}</span>
               </div>
             </summary>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th class="col-num">#</th>
-                    <th>Book Name</th>
-                    <th>Author</th>
-                  </tr>
-                </thead>
-                <tbody>${rowsHtml}</tbody>
-              </table>
+            <div class="spine-legend">
+              <span class="legend-item"><span class="legend-bar recent"></span>Recent</span>
+              <span class="legend-item"><span class="legend-bar std"></span>Standard</span>
             </div>
+            <div class="spine-list">${rowsHtml}</div>
           </details>
         `);
       }
