@@ -53,6 +53,24 @@ The app separates the **UI** (hosted once on GitHub Pages) from the **data** (st
 - `manifest.json` — Web App Manifest for standalone home-screen installation
 - `sw.js` — Service Worker for offline caching and network-first data fetching
 - `icon-192.png` / `icon-512.png` — Home-screen app icons
+- `features/` — Cucumber scenarios and Playwright support for deterministic browser UI checks
+
+## UI Tests
+
+Install dependencies and the Chromium browser once, then run the Cucumber/Playwright suite:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+The browser suite serves the app locally and stubs Google Sheets with fixture catalogs, so it
+does not need network access or modify live data. Scenarios cover catalog summaries, search,
+filters and their combinations, shelf/series navigation and expansion, reading order, theme
+persistence, version history, offline sync fallback, and mobile/desktop viewport layout.
+`npm run check` runs both the existing Node.js unit tests and the browser UI suite. CI installs
+Chromium and runs both suites on pushes and pull requests.
 
 ## Version History
 
