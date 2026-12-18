@@ -2,6 +2,7 @@ const CACHE_NAME = 'personal-library-v6';
 const APP_SHELL = [
   './',
   './index.html',
+  './core.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
