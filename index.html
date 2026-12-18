@@ -114,6 +114,10 @@
       gap: 5px;
       white-space: nowrap;
       overflow: hidden;
+    }
+
+    #statusText {
+      overflow: hidden;
       text-overflow: ellipsis;
     }
 
@@ -127,6 +131,31 @@
     }
     .status-dot.live { background: var(--accent); }
     .status-dot.syncing { background: #d97706; }
+
+    .sync-sep {
+      color: var(--muted);
+      opacity: 0.65;
+      flex-shrink: 0;
+    }
+
+    .version-badge {
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--muted);
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 99px;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 1.35;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .version-badge:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
 
     .header-actions {
       display: flex;
@@ -184,12 +213,30 @@
       text-overflow: ellipsis;
     }
 
+    .stat-value-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+
     .stat-value {
       font-family: Georgia, serif;
       font-size: 1.15rem;
       font-weight: 700;
       color: var(--text);
       line-height: 1.2;
+    }
+
+    .stat-read-right {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .stat-read-right strong {
+      font-weight: 700;
     }
 
     .stat-sub {
@@ -273,7 +320,7 @@
       font-weight: 600;
     }
 
-    /* Compact Shelf / Series Accordions with Subtitles */
+    /* Compact Shelf / Series Accordions with Subtitles & Progress Bar */
     .shelf-list {
       display: flex;
       flex-direction: column;
@@ -286,6 +333,7 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       overflow: hidden;
+      position: relative;
     }
 
     details.shelf summary {
@@ -362,6 +410,21 @@
       font-size: 0.72rem;
     }
 
+    /* Hairline 2px Shelf/Series Read Progress Bar */
+    .shelf-progress {
+      height: 2px;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .shelf-progress-fill {
+      height: 100%;
+      background: var(--accent);
+      opacity: 0.75;
+      transition: width 0.3s ease;
+    }
+
     /* Option 4: Slim Book Spine List */
     .spine-legend {
       display: flex;
@@ -420,13 +483,6 @@
       justify-content: center;
     }
 
-    .spine-line1 {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-    }
-
     .book-title {
       font-size: 0.88rem;
       font-weight: 500;
@@ -440,18 +496,28 @@
       margin-top: 2px;
     }
 
-    .badge-rank {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 0.72rem;
-      padding: 1px 7px;
-      border-radius: 99px;
-      white-space: nowrap;
+    /* Dedicated fixed-width right-edge Bookmark Ribbon slot */
+    .read-slot {
+      width: 20px;
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
     }
 
-    /* Novels Spine Row (Book # + Book Name only) */
+    .ribbon-icon {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    /* Softened Completed Row styling */
+    .spine-row.is-read .spine-content {
+      opacity: 0.56;
+    }
+
+    /* Novels Spine Row (Book # + Book Name + Ribbon Slot) */
     .novel-row {
       display: flex;
       align-items: center;
@@ -472,6 +538,16 @@
       min-width: 22px;
       text-align: right;
       flex-shrink: 0;
+    }
+
+    .novel-row .book-title {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .novel-row.is-read .novel-num,
+    .novel-row.is-read .book-title {
+      opacity: 0.56;
     }
 
     .empty-state {
@@ -520,12 +596,8 @@
       cursor: pointer;
       transition: color 0.15s ease, background 0.15s ease;
     }
-    .nav-btn:hover {
-      color: var(--text);
-    }
-    .nav-btn.active {
-      color: var(--accent);
-    }
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active { color: var(--accent); }
 
     .nav-icon {
       width: 20px;
@@ -537,6 +609,109 @@
       font-size: 0.68rem;
       font-weight: 600;
       letter-spacing: 0.01em;
+    }
+
+    /* Version History Modal */
+    dialog.changelog-modal {
+      margin: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0;
+      max-width: 440px;
+      width: calc(100% - 28px);
+      max-height: 78vh;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+    dialog.changelog-modal::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .modal-header h2 {
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      color: var(--text);
+      background: var(--hover);
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      max-height: calc(78vh - 58px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .release-item {
+      border-bottom: 1px solid var(--row-border);
+      padding-bottom: 12px;
+    }
+    .release-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .release-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .release-ver {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .release-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .release-list {
+      padding-left: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .hidden {
@@ -552,6 +727,8 @@
         <div class="sync-status">
           <span class="status-dot" id="statusDot"></span>
           <span id="statusText">Loading catalog...</span>
+          <span class="sync-sep">·</span>
+          <button class="version-badge" id="versionBtn" type="button" title="View Version History" aria-label="View Version History">v1.4</button>
         </div>
       </div>
       <div class="header-actions">
@@ -563,7 +740,10 @@
     <section class="stats-grid" id="statsGrid">
       <div class="stat-card">
         <div class="stat-label">Total Books</div>
-        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-value-row">
+          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-read-right"><strong id="statReadCount">0</strong> Read</span>
+        </div>
       </div>
       <div class="stat-card">
         <div class="stat-label" id="statGroupLabel">Shelves</div>
@@ -609,17 +789,29 @@
     </div>
   </nav>
 
+  <dialog class="changelog-modal" id="changelogModal" aria-labelledby="changelogTitle">
+    <div class="modal-header">
+      <h2 id="changelogTitle">Version History</h2>
+      <button class="modal-close" id="closeChangelogBtn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="changelogBody"></div>
+  </dialog>
+
   <script>
+    const APP_VERSION = 'v1.4';
     const CATALOG_CSV_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Catalog";
     const NOVELS_CSV_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Novels";
 
-    const STORAGE_KEY_BOOKS = 'personal_library_books_v4';
-    const STORAGE_KEY_NOVELS = 'personal_library_novels_v2';
+    const STORAGE_KEY_BOOKS = 'personal_library_books_v5';
+    const STORAGE_KEY_NOVELS = 'personal_library_novels_v3';
     const STORAGE_KEY_SYNCED = 'personal_library_last_synced_v1';
     const STORAGE_KEY_THEME = 'personal_library_theme_v1';
 
-    const FALLBACK_BOOKS = [{"shelf": "British Classics", "title": "Pride and Prejudice", "author": "Jane Austen", "top100": true, "rank": 1, "revision": 1}, {"shelf": "British Classics", "title": "Sense and Sensibility", "author": "Jane Austen", "top100": true, "rank": 76, "revision": 1}, {"shelf": "British Classics", "title": "Jane Eyre", "author": "Charlotte Brontë", "top100": true, "rank": 10, "revision": 2}, {"shelf": "British Classics", "title": "Wuthering Heights", "author": "Emily Brontë", "top100": true, "rank": 71, "revision": 1}, {"shelf": "British Classics", "title": "Alice in Wonderland", "author": "Lewis Carroll", "top100": false, "rank": null, "revision": 2}, {"shelf": "British Classics", "title": "Robinson Crusoe", "author": "Daniel Defoe", "top100": false, "rank": null, "revision": 1}, {"shelf": "British Classics", "title": "A Christmas Carol", "author": "Charles Dickens", "top100": true, "rank": 78, "revision": 1}, {"shelf": "British Classics", "title": "A Tale of Two Cities", "author": "Charles Dickens", "top100": true, "rank": 57, "revision": 1}, {"shelf": "British Classics", "title": "David Copperfield", "author": "Charles Dickens", "top100": true, "rank": 83, "revision": 1}, {"shelf": "British Classics", "title": "Great Expectations", "author": "Charles Dickens", "top100": true, "rank": 33, "revision": 1}, {"shelf": "British Classics", "title": "Hard Times", "author": "Charles Dickens", "top100": true, "rank": 100, "revision": 1}, {"shelf": "British Classics", "title": "Oliver Twist", "author": "Charles Dickens", "top100": false, "rank": null, "revision": 1}, {"shelf": "British Classics", "title": "Ulysses", "author": "James Joyce", "top100": true, "rank": 49, "revision": 1}, {"shelf": "British Classics", "title": "Lady Chatterley's Lover", "author": "D. H. Lawrence", "top100": true, "rank": 46, "revision": 1}, {"shelf": "British Classics", "title": "1984", "author": "George Orwell", "top100": true, "rank": 25, "revision": 1}, {"shelf": "World Classics", "title": "Don Quixote", "author": "Miguel de Cervantes", "top100": true, "rank": 68, "revision": 2}, {"shelf": "World Classics", "title": "Crime and Punishment", "author": "Fyodor Dostoyevsky", "top100": true, "rank": 11, "revision": 2}, {"shelf": "World Classics", "title": "The Great Gatsby", "author": "F. Scott Fitzgerald", "top100": true, "rank": 3, "revision": 2}, {"shelf": "World Classics", "title": "Les Misérables", "author": "Victor Hugo", "top100": true, "rank": 16, "revision": 1}, {"shelf": "World Classics", "title": "To Kill a Mockingbird", "author": "Harper Lee", "top100": true, "rank": 2, "revision": 1}, {"shelf": "World Classics", "title": "Moby-Dick", "author": "Herman Melville", "top100": true, "rank": 17, "revision": 2}, {"shelf": "World Classics", "title": "Anna Karenina", "author": "Leo Tolstoy", "top100": true, "rank": 59, "revision": 1}, {"shelf": "World Classics", "title": "War and Peace", "author": "Leo Tolstoy", "top100": true, "rank": 32, "revision": 2}, {"shelf": "World Classics", "title": "The Adventures of Huckleberry Finn", "author": "Mark Twain", "top100": true, "rank": 73, "revision": 1}, {"shelf": "World Classics", "title": "The Adventures of Tom Sawyer", "author": "Mark Twain", "top100": false, "rank": null, "revision": 2}, {"shelf": "Mystery & Adventure", "title": "The Complete Sherlock Holmes Collection", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "The Lost World", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "The Count of Monte Cristo", "author": "Alexandre Dumas", "top100": true, "rank": 47, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "The Three Musketeers", "author": "Alexandre Dumas", "top100": false, "rank": null, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "Around the World in 80 Days", "author": "Jules Verne", "top100": false, "rank": null, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "The Invisible Man", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 1}, {"shelf": "Mystery & Adventure", "title": "The Time Machine", "author": "H. G. Wells", "top100": true, "rank": 63, "revision": 2}, {"shelf": "Mystery & Adventure", "title": "The War of the Worlds", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 2}, {"shelf": "Self-Improvement", "title": "Jonathan Livingston Seagull", "author": "Richard Bach", "top100": false, "rank": null, "revision": 1}, {"shelf": "Self-Improvement", "title": "How to Win Friends and Influence People", "author": "Dale Carnegie", "top100": false, "rank": null, "revision": 1}, {"shelf": "Self-Improvement", "title": "The Alchemist", "author": "Paulo Coelho", "top100": false, "rank": null, "revision": 1}, {"shelf": "Self-Improvement", "title": "Men Are from Mars, Women Are from Venus", "author": "John Gray", "top100": false, "rank": null, "revision": 1}, {"shelf": "Self-Improvement", "title": "Zero to One", "author": "Peter Thiel", "top100": false, "rank": null, "revision": 1}, {"shelf": "Self-Improvement", "title": "Bulletproof Memory", "author": "(Memory & Study Guide)", "top100": false, "rank": null, "revision": 1}, {"shelf": "History & Biography", "title": "History of Cleopatra, Queen of Egypt", "author": "Jacob Abbott", "top100": false, "rank": null, "revision": 1}, {"shelf": "History & Biography", "title": "Freedom at Midnight", "author": "Larry Collins & Dominique Lapierre", "top100": false, "rank": null, "revision": 1}, {"shelf": "History & Biography", "title": "The Making of a Nation: The Beginnings of Israel's History", "author": "Charles Foster Kent", "top100": false, "rank": null, "revision": 1}, {"shelf": "Religion & Faith", "title": "All About Jesus", "author": "Roger Quy", "top100": false, "rank": null, "revision": 1}];
-    const FALLBACK_NOVELS = [{"series": "Harry Potter", "bookNum": 1, "title": "Philosopher's Stone", "author": "J. K. Rowling", "revision": 1}, {"series": "Harry Potter", "bookNum": 2, "title": "Chamber of Secrets", "author": "J. K. Rowling", "revision": 1}, {"series": "Harry Potter", "bookNum": 3, "title": "Prisoner of Azkaban", "author": "J. K. Rowling", "revision": 1}, {"series": "Harry Potter", "bookNum": 4, "title": "Goblet of Fire", "author": "J. K. Rowling", "revision": 1}, {"series": "Harry Potter", "bookNum": 5, "title": "Order of the Phoenix", "author": "J. K. Rowling", "revision": 1}, {"series": "Harry Potter", "bookNum": 6, "title": "Half-Blood Prince", "author": "J. K. Rowling", "revision": 1}, {"series": "Harry Potter", "bookNum": 7, "title": "Deathly Hallows", "author": "J. K. Rowling", "revision": 1}, {"series": "The Hardy Boys", "bookNum": 1, "title": "The Tower Treasure", "author": "Franklin W. Dixon", "revision": 1}, {"series": "The Hardy Boys", "bookNum": 2, "title": "The House on the Cliff", "author": "Franklin W. Dixon", "revision": 1}, {"series": "The Hardy Boys", "bookNum": 3, "title": "The Secret of the Old Mill", "author": "Franklin W. Dixon", "revision": 1}, {"series": "The Hardy Boys", "bookNum": 4, "title": "The Missing Chums", "author": "Franklin W. Dixon", "revision": 1}, {"series": "The Hardy Boys", "bookNum": 5, "title": "Hunting for Hidden Gold", "author": "Franklin W. Dixon", "revision": 1}, {"series": "The Hardy Boys", "bookNum": 6, "title": "The Shore Road Mystery", "author": "Franklin W. Dixon", "revision": 1}, {"series": "The Hardy Boys", "bookNum": 7, "title": "The Secret of the Caves", "author": "Franklin W. Dixon", "revision": 1}, {"series": "The Hardy Boys", "bookNum": 8, "title": "The Mystery of Cabin Island", "author": "Franklin W. Dixon", "revision": 1}, {"series": "The Hardy Boys", "bookNum": 9, "title": "The Great Airport Mystery", "author": "Franklin W. Dixon", "revision": 1}, {"series": "Dark Skies Saga", "bookNum": 1, "title": "Echoes of the Dark Sun", "author": "Joseph A. Sackett", "revision": 1}, {"series": "Dark Skies Saga", "bookNum": 2, "title": "Dark Horizon", "author": "Joseph A. Sackett", "revision": 1}, {"series": "Dark Skies Saga", "bookNum": 3, "title": "Veiled Shadows", "author": "Joseph A. Sackett", "revision": 1}];
+    const FALLBACK_BOOKS = [{"shelf": "British Classics", "title": "Pride and Prejudice", "author": "Jane Austen", "top100": true, "rank": 1, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Sense and Sensibility", "author": "Jane Austen", "top100": true, "rank": 76, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Jane Eyre", "author": "Charlotte Brontë", "top100": true, "rank": 10, "revision": 2, "read": false}, {"shelf": "British Classics", "title": "Wuthering Heights", "author": "Emily Brontë", "top100": true, "rank": 71, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Alice in Wonderland", "author": "Lewis Carroll", "top100": false, "rank": null, "revision": 2, "read": false}, {"shelf": "British Classics", "title": "Robinson Crusoe", "author": "Daniel Defoe", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "A Christmas Carol", "author": "Charles Dickens", "top100": true, "rank": 78, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "A Tale of Two Cities", "author": "Charles Dickens", "top100": true, "rank": 57, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "David Copperfield", "author": "Charles Dickens", "top100": true, "rank": 83, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Great Expectations", "author": "Charles Dickens", "top100": true, "rank": 33, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Hard Times", "author": "Charles Dickens", "top100": true, "rank": 100, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Oliver Twist", "author": "Charles Dickens", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Ulysses", "author": "James Joyce", "top100": true, "rank": 49, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Lady Chatterley's Lover", "author": "D. H. Lawrence", "top100": true, "rank": 46, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "1984", "author": "George Orwell", "top100": true, "rank": 25, "revision": 1, "read": false}, {"shelf": "World Classics", "title": "Don Quixote", "author": "Miguel de Cervantes", "top100": true, "rank": 68, "revision": 2, "read": false}, {"shelf": "World Classics", "title": "Crime and Punishment", "author": "Fyodor Dostoyevsky", "top100": true, "rank": 11, "revision": 2, "read": false}, {"shelf": "World Classics", "title": "The Great Gatsby", "author": "F. Scott Fitzgerald", "top100": true, "rank": 3, "revision": 2, "read": false}, {"shelf": "World Classics", "title": "Les Misérables", "author": "Victor Hugo", "top100": true, "rank": 16, "revision": 1, "read": false}, {"shelf": "World Classics", "title": "To Kill a Mockingbird", "author": "Harper Lee", "top100": true, "rank": 2, "revision": 1, "read": false}, {"shelf": "World Classics", "title": "Moby-Dick", "author": "Herman Melville", "top100": true, "rank": 17, "revision": 2, "read": false}, {"shelf": "World Classics", "title": "Anna Karenina", "author": "Leo Tolstoy", "top100": true, "rank": 59, "revision": 1, "read": false}, {"shelf": "World Classics", "title": "War and Peace", "author": "Leo Tolstoy", "top100": true, "rank": 32, "revision": 2, "read": false}, {"shelf": "World Classics", "title": "The Adventures of Huckleberry Finn", "author": "Mark Twain", "top100": true, "rank": 73, "revision": 1, "read": false}, {"shelf": "World Classics", "title": "The Adventures of Tom Sawyer", "author": "Mark Twain", "top100": false, "rank": null, "revision": 2, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Complete Sherlock Holmes Collection", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Lost World", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Count of Monte Cristo", "author": "Alexandre Dumas", "top100": true, "rank": 47, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Three Musketeers", "author": "Alexandre Dumas", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "Around the World in 80 Days", "author": "Jules Verne", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Invisible Man", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Time Machine", "author": "H. G. Wells", "top100": true, "rank": 63, "revision": 2, "read": false}, {"shelf": "Mystery & Adventure", "title": "The War of the Worlds", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 2, "read": false}, {"shelf": "Self-Improvement", "title": "Jonathan Livingston Seagull", "author": "Richard Bach", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Self-Improvement", "title": "How to Win Friends and Influence People", "author": "Dale Carnegie", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Self-Improvement", "title": "The Alchemist", "author": "Paulo Coelho", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Self-Improvement", "title": "Men Are from Mars, Women Are from Venus", "author": "John Gray", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Self-Improvement", "title": "Zero to One", "author": "Peter Thiel", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Self-Improvement", "title": "Bulletproof Memory", "author": "(Memory & Study Guide)", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "History & Biography", "title": "History of Cleopatra, Queen of Egypt", "author": "Jacob Abbott", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "History & Biography", "title": "Freedom at Midnight", "author": "Larry Collins & Dominique Lapierre", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "History & Biography", "title": "The Making of a Nation: The Beginnings of Israel's History", "author": "Charles Foster Kent", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Religion & Faith", "title": "All About Jesus", "author": "Roger Quy", "top100": false, "rank": null, "revision": 1, "read": false}];
+    const FALLBACK_NOVELS = [{"series": "Harry Potter", "bookNum": 1, "title": "Philosopher's Stone", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 2, "title": "Chamber of Secrets", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 3, "title": "Prisoner of Azkaban", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 4, "title": "Goblet of Fire", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 5, "title": "Order of the Phoenix", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 6, "title": "Half-Blood Prince", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 7, "title": "Deathly Hallows", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 1, "title": "The Tower Treasure", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 2, "title": "The House on the Cliff", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 3, "title": "The Secret of the Old Mill", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 4, "title": "The Missing Chums", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 5, "title": "Hunting for Hidden Gold", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 6, "title": "The Shore Road Mystery", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 7, "title": "The Secret of the Caves", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 8, "title": "The Mystery of Cabin Island", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 9, "title": "The Great Airport Mystery", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "Dark Skies Saga", "bookNum": 1, "title": "Echoes of the Dark Sun", "author": "Joseph A. Sackett", "revision": 1, "read": false}, {"series": "Dark Skies Saga", "bookNum": 2, "title": "Dark Horizon", "author": "Joseph A. Sackett", "revision": 1, "read": false}, {"series": "Dark Skies Saga", "bookNum": 3, "title": "Veiled Shadows", "author": "Joseph A. Sackett", "revision": 1, "read": false}];
+    const CHANGELOG = [{"version": "v1.4", "title": "Read Status, Progress Tracking & Version History", "changes": ["Added Read (Yes/No) sync support with softened completed rows and a dedicated right-aligned bookmark ribbon icon.", "Added shelf/series read tallies, hairline progress bars, a bold read count in Total Books, and this tappable version badge; removed Top 100 rank pills from rows."]}, {"version": "v1.3", "title": "Bottom Navigation & Book Spine Redesign", "changes": ["Moved Library | Novels to a frosted-glass bottom tab bar and added informative subtitles to collapsed shelves and series.", "Replaced table rows with the Slim Book Spine list for both Library and Novels."]}, {"version": "v1.2", "title": "Novels Section & Dark Mode", "changes": ["Added a separate Novels view backed by a second Google Sheet tab, grouped by series and sorted by Book #.", "Replaced the settings icon with a system-aware Dark Mode toggle and tightened spacing with shelves collapsed by default."]}, {"version": "v1.1", "title": "Revision Tracking & Two-Row Controls", "changes": ["Added Revision column support and a Recent filter to view only the latest batch of added books.", "Moved the search bar to a full-width top row with Top 100 Only, Recent, and Expand All on the second row."]}, {"version": "v1.0", "title": "Initial Standalone PWA", "changes": ["Launched standalone installable PWA on GitHub Pages with live Google Sheets CSV sync, offline caching, expandable shelves, search, and Penguin Top 100 tracking."]}];
+
+    const RIBBON_SVG = `<svg class="ribbon-icon" viewBox="0 0 24 24" fill="currentColor" aria-label="Read"><path d="M6 3a2 2 0 0 0-2 2v16l8-4.5L20 21V5a2 2 0 0 0-2-2H6z"/></svg>`;
 
     let books = [];
     let novels = [];
@@ -635,6 +827,7 @@
     const searchInput = document.getElementById('searchInput');
     const statsGrid = document.getElementById('statsGrid');
     const statTotalEl = document.getElementById('statTotal');
+    const statReadCountEl = document.getElementById('statReadCount');
     const statGroupLabelEl = document.getElementById('statGroupLabel');
     const statGroupsEl = document.getElementById('statGroups');
     const statTop100Card = document.getElementById('statTop100Card');
@@ -649,6 +842,10 @@
     const themeColorMeta = document.getElementById('themeColorMeta');
     const statusDot = document.getElementById('statusDot');
     const statusText = document.getElementById('statusText');
+    const versionBtn = document.getElementById('versionBtn');
+    const changelogModal = document.getElementById('changelogModal');
+    const changelogBody = document.getElementById('changelogBody');
+    const closeChangelogBtn = document.getElementById('closeChangelogBtn');
     const tabLibrary = document.getElementById('tabLibrary');
     const tabNovels = document.getElementById('tabNovels');
 
@@ -672,6 +869,30 @@
       const next = current === 'dark' ? 'light' : 'dark';
       localStorage.setItem(STORAGE_KEY_THEME, next);
       applyTheme(next);
+    });
+
+    // Version History Modal
+    function renderChangelog() {
+      versionBtn.textContent = APP_VERSION;
+      changelogBody.innerHTML = CHANGELOG.map(rel => `
+        <div class="release-item">
+          <div class="release-head">
+            <span class="release-ver">${escapeHtml(rel.version)}</span>
+            <span class="release-title">${escapeHtml(rel.title)}</span>
+          </div>
+          <ul class="release-list">
+            ${rel.changes.map(c => `<li>${escapeHtml(c)}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    versionBtn.addEventListener('click', () => {
+      changelogModal.showModal();
+    });
+    closeChangelogBtn.addEventListener('click', () => changelogModal.close());
+    changelogModal.addEventListener('click', (e) => {
+      if (e.target === changelogModal) changelogModal.close();
     });
 
     // RFC-4180 CSV parser
@@ -723,6 +944,11 @@
       return rows;
     }
 
+    function parseBoolRead(val) {
+      const s = (val || '').trim().toLowerCase();
+      return s === 'yes' || s === 'true' || s === '1' || s === 'read';
+    }
+
     function csvToBooks(csvText) {
       const rows = parseCSV(csvText);
       if (rows.length < 2) return [];
@@ -734,6 +960,7 @@
       const top100Idx = headers.findIndex(h => h === 'top 100' || h.includes('top 100 list'));
       const rankIdx = headers.findIndex(h => h.includes('rank'));
       const revIdx = headers.findIndex(h => h.includes('revision') || h === 'rev');
+      const readIdx = headers.findIndex(h => h === 'read' || h.includes('read'));
 
       if (shelfIdx === -1 || titleIdx === -1) return [];
 
@@ -753,7 +980,9 @@
         const revRaw = revIdx !== -1 ? (r[revIdx] || '').replace(/[^0-9]/g, '') : '';
         const revision = revRaw ? parseInt(revRaw, 10) : 1;
 
-        parsed.push({ shelf, title, author, top100, rank, revision });
+        const read = readIdx !== -1 ? parseBoolRead(r[readIdx]) : false;
+
+        parsed.push({ shelf, title, author, top100, rank, revision, read });
       }
       return parsed;
     }
@@ -768,6 +997,7 @@
       const titleIdx = headers.findIndex(h => h.includes('book name') || h.includes('title') || (h.includes('book') && !h.includes('#')));
       const authorIdx = headers.findIndex(h => h.includes('author'));
       const revIdx = headers.findIndex(h => h.includes('revision') || h === 'rev');
+      const readIdx = headers.findIndex(h => h === 'read' || h.includes('read'));
 
       if (seriesIdx === -1 || titleIdx === -1) return [];
 
@@ -786,7 +1016,9 @@
         const revRaw = revIdx !== -1 ? (r[revIdx] || '').replace(/[^0-9]/g, '') : '';
         const revision = revRaw ? parseInt(revRaw, 10) : 1;
 
-        parsed.push({ series, bookNum, title, author, revision });
+        const read = readIdx !== -1 ? parseBoolRead(r[readIdx]) : false;
+
+        parsed.push({ series, bookNum, title, author, revision, read });
       }
       return parsed;
     }
@@ -802,36 +1034,6 @@
     function getLatestRevision(list) {
       if (!list || list.length === 0) return 1;
       return Math.max(...list.map(item => item.revision || 1));
-    }
-
-    function getAuthorLastName(author) {
-      if (!author) return '';
-      const trimmed = author.trim();
-      if (trimmed.startsWith('(') && trimmed.endsWith(')')) return '';
-      // Handle co-authors like "Larry Collins & Dominique Lapierre"
-      const primary = trimmed.split('&')[0].trim();
-      const parts = primary.split(/\s+/);
-      return parts[parts.length - 1] || '';
-    }
-
-    function buildShelfSubtitle(items) {
-      const top100Count = items.filter(b => b.top100).length;
-      const authorCounts = new Map();
-      for (const b of items) {
-        const last = getAuthorLastName(b.author);
-        if (!last) continue;
-        authorCounts.set(last, (authorCounts.get(last) || 0) + 1);
-      }
-      // Show top 3 most-represented authors (ties preserve shelf order)
-      const topAuthors = Array.from(authorCounts.entries())
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 3)
-        .map(entry => entry[0]);
-
-      const parts = [];
-      if (top100Count > 0) parts.push(`${top100Count} Top 100`);
-      if (topAuthors.length > 0) parts.push(topAuthors.join(', '));
-      return parts.join(' · ');
     }
 
     function buildSeriesAuthorSubtitle(items) {
@@ -892,11 +1094,14 @@
       const recentCount = books.filter(b => (b.revision || 1) === latestRev).length;
 
       recentToggle.textContent = recentCount > 0 ? `Recent (${recentCount})` : 'Recent';
-      recentToggle.title = `Show books from latest revision`;
+      recentToggle.title = 'Show books from latest revision';
 
       const allShelves = new Set(books.map(b => b.shelf));
       const totalTop100 = books.filter(b => b.top100).length;
+      const totalRead = books.filter(b => b.read).length;
+
       statTotalEl.textContent = books.length;
+      statReadCountEl.textContent = totalRead;
       statGroupsEl.textContent = allShelves.size;
       statTop100El.textContent = totalTop100;
       top100BarEl.style.width = `${Math.min(100, totalTop100)}%`;
@@ -923,25 +1128,29 @@
         groups.get(b.shelf).push(b);
       }
 
-      // Collapsed by default unless searching, filtering, or Expand All is active
       const shouldOpen = st.allExpanded || Boolean(query) || st.onlyTop100 || st.onlyRecent;
 
       const htmlParts = [];
       for (const [shelfName, items] of groups.entries()) {
-        const subtitle = buildShelfSubtitle(items);
+        const readCount = items.filter(b => b.read).length;
+        const top100Count = items.filter(b => b.top100).length;
+        const readPct = items.length ? Math.round((readCount / items.length) * 100) : 0;
+
+        const subParts = [`${readCount}/${items.length} Read`];
+        if (top100Count > 0) subParts.push(`${top100Count} Top 100`);
+        const subtitle = subParts.join(' · ');
+
         const rowsHtml = items.map(b => {
           const isRecent = (b.revision || 1) === latestRev;
           const spineClass = b.top100 ? 'top100' : (isRecent ? 'recent' : '');
           return `
-            <div class="spine-row">
+            <div class="spine-row ${b.read ? 'is-read' : ''}">
               <div class="spine-bar ${spineClass}"></div>
               <div class="spine-content">
-                <div class="spine-line1">
-                  <span class="book-title">${escapeHtml(b.title)}</span>
-                  ${b.top100 ? `<span class="badge-rank">${b.rank ? `#${b.rank}` : 'Top 100'}</span>` : ''}
-                </div>
+                <span class="book-title">${escapeHtml(b.title)}</span>
                 ${b.author ? `<div class="book-author">${escapeHtml(b.author)}</div>` : ''}
               </div>
+              <div class="read-slot">${b.read ? RIBBON_SVG : ''}</div>
             </div>
           `;
         }).join('');
@@ -953,7 +1162,7 @@
                 <span class="chevron">▶</span>
                 <div class="shelf-text">
                   <span class="shelf-name">${escapeHtml(shelfName)}</span>
-                  ${subtitle ? `<span class="shelf-subtitle">${escapeHtml(subtitle)}</span>` : ''}
+                  <span class="shelf-subtitle">${escapeHtml(subtitle)}</span>
                 </div>
               </div>
               <div class="shelf-meta">
@@ -966,6 +1175,7 @@
               <span class="legend-item"><span class="legend-bar std"></span>Standard</span>
             </div>
             <div class="spine-list">${rowsHtml}</div>
+            <div class="shelf-progress"><div class="shelf-progress-fill" style="width:${readPct}%"></div></div>
           </details>
         `);
       }
@@ -980,10 +1190,13 @@
       const recentCount = novels.filter(n => (n.revision || 1) === latestRev).length;
 
       recentToggle.textContent = recentCount > 0 ? `Recent (${recentCount})` : 'Recent';
-      recentToggle.title = `Show novels from latest revision`;
+      recentToggle.title = 'Show novels from latest revision';
 
       const allSeries = new Set(novels.map(n => n.series));
+      const totalRead = novels.filter(n => n.read).length;
+
       statTotalEl.textContent = novels.length;
+      statReadCountEl.textContent = totalRead;
       statGroupsEl.textContent = allSeries.size;
 
       const filtered = novels.filter(n => {
@@ -1012,16 +1225,24 @@
       const htmlParts = [];
       for (const [seriesName, items] of groups.entries()) {
         items.sort((a, b) => (a.bookNum ?? 9999) - (b.bookNum ?? 9999));
-        const authorSubtitle = buildSeriesAuthorSubtitle(items);
+        const readCount = items.filter(n => n.read).length;
+        const readPct = items.length ? Math.round((readCount / items.length) * 100) : 0;
+        const authorName = buildSeriesAuthorSubtitle(items);
+
+        const subParts = [];
+        if (authorName) subParts.push(authorName);
+        subParts.push(`${readCount}/${items.length} Read`);
+        const subtitle = subParts.join(' · ');
 
         const rowsHtml = items.map(n => {
           const isRecent = (n.revision || 1) === latestRev;
           const spineClass = isRecent ? 'recent' : '';
           return `
-            <div class="novel-row">
+            <div class="novel-row ${n.read ? 'is-read' : ''}">
               <div class="spine-bar ${spineClass}"></div>
               <span class="novel-num">${n.bookNum !== null ? escapeHtml(n.bookNum) : '—'}</span>
               <span class="book-title">${escapeHtml(n.title)}</span>
+              <div class="read-slot">${n.read ? RIBBON_SVG : ''}</div>
             </div>
           `;
         }).join('');
@@ -1033,7 +1254,7 @@
                 <span class="chevron">▶</span>
                 <div class="shelf-text">
                   <span class="shelf-name">${escapeHtml(seriesName)}</span>
-                  ${authorSubtitle ? `<span class="shelf-subtitle">${escapeHtml(authorSubtitle)}</span>` : ''}
+                  <span class="shelf-subtitle">${escapeHtml(subtitle)}</span>
                 </div>
               </div>
               <div class="shelf-meta">
@@ -1045,6 +1266,7 @@
               <span class="legend-item"><span class="legend-bar std"></span>Standard</span>
             </div>
             <div class="spine-list">${rowsHtml}</div>
+            <div class="shelf-progress"><div class="shelf-progress-fill" style="width:${readPct}%"></div></div>
           </details>
         `);
       }
@@ -1117,9 +1339,9 @@
       } catch (err) {
         const lastSynced = localStorage.getItem(STORAGE_KEY_SYNCED);
         if (lastSynced) {
-          setStatus('', `Offline / cached (last synced ${lastSynced})`);
+          setStatus('', `Offline / cached (${lastSynced})`);
         } else {
-          setStatus('', `Using built-in snapshot`);
+          setStatus('', 'Using built-in snapshot');
         }
       } finally {
         syncBtn.disabled = false;
@@ -1128,6 +1350,8 @@
 
     function init() {
       initTheme();
+      renderChangelog();
+
       try {
         const cachedBooks = localStorage.getItem(STORAGE_KEY_BOOKS);
         books = cachedBooks ? JSON.parse(cachedBooks) : FALLBACK_BOOKS;
