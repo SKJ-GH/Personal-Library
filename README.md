@@ -5,11 +5,12 @@ A minimalist, offline-ready Progressive Web App (PWA) for organizing a personal 
 ## Features
 
 - **Two Dedicated Views:** Switch between **Library** (standalone books & classics organized by shelf) and **Novels** (multi-book series ordered by reading sequence) via a fixed bottom tab bar.
+- **Native iOS-Style Top Bar:** Slim top utility bar for sync status, version history, manual sync, and Dark Mode, paired with a full-width large serif page heading cleanly cleared below the iOS status bar.
 - **Slim Book Spine Layout:** Color-coded left spines highlight **Penguin Top 100 Classics** (green), **Recent** additions (gold), and **Standard** titles (neutral) at a glance.
 - **Reading Progress Tracking:** Completed books soften in contrast with a right-aligned bookmark ribbon icon, paired with shelf/series read tallies, hairline progress bars, and a live read counter in the stats bar.
 - **Instant Search & Stackable Filters:** Full-width search across titles, authors, and shelves/series, plus **Top 100 Only**, **Recent**, and **Expand All / Collapse All** controls.
 - **Dark Mode & Mobile-First Design:** Warm light and charcoal dark themes that follow system appearance with a manual header toggle, tuned for one-handed mobile browsing.
-- **Built-in Version History:** Tap the version badge on the sync status line to view the in-app changelog anytime.
+- **Built-in Version History:** Tap the version badge in the top utility bar to view the in-app changelog anytime.
 - **Offline Support:** Uses a Service Worker (`sw.js`) for the app shell and `localStorage` caching for catalog data so the library stays browsable without an internet connection.
 
 ## Library Organization Rules
@@ -54,6 +55,10 @@ The app separates the **UI** (hosted once on GitHub Pages) from the **data** (st
 - `icon-192.png` / `icon-512.png` — Home-screen app icons
 
 ## Version History
+
+### v1.5 — iOS Top Utility Bar & Safe-Area Polish
+- Moved sync status, version badge, Sync button, and Dark Mode toggle into a slim native iOS top utility bar with improved Dynamic Island / status bar clearance.
+- Placed **Personal Library** and **Novel Series** as dedicated full-width large serif headings below the utility bar so titles are never clipped.
 
 ### v1.4 — Read Status, Progress Tracking & Version History
 - Added `Read` (`Yes`/`No`) sync support with softened completed rows and a dedicated right-aligned bookmark ribbon icon.

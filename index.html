@@ -73,47 +73,37 @@
       color: var(--text);
       line-height: 1.4;
       -webkit-font-smoothing: antialiased;
-      padding: env(safe-area-inset-top) 14px calc(76px + env(safe-area-inset-bottom)) 14px;
+      padding: calc(env(safe-area-inset-top) + 14px) 14px calc(76px + env(safe-area-inset-bottom)) 14px;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
       max-width: 780px;
       margin: 0 auto;
-      padding-top: 12px;
     }
 
-    /* Compact Single-Row Header */
-    header {
+    /* Native iOS-Style Top Utility Bar + Large Serif Title */
+    .ios-header {
+      margin-bottom: 13px;
+    }
+
+    .top-utility-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .title-group {
-      min-width: 0;
-    }
-
-    .title-group h1 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.42rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      line-height: 1.2;
+      margin-bottom: 10px;
     }
 
     .sync-status {
       font-size: 0.72rem;
       color: var(--muted);
-      margin-top: 2px;
       display: flex;
       align-items: center;
       gap: 5px;
       white-space: nowrap;
       overflow: hidden;
+      min-width: 0;
     }
 
     #statusText {
@@ -167,8 +157,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 0.8rem;
+      padding: 5px 9px;
+      font-size: 0.78rem;
       color: var(--text);
       cursor: pointer;
       display: inline-flex;
@@ -176,11 +166,20 @@
       justify-content: center;
       gap: 4px;
       transition: background 0.15s, border-color 0.15s;
-      min-height: 32px;
-      min-width: 34px;
+      min-height: 30px;
+      min-width: 32px;
     }
     .icon-btn:hover { background: var(--hover); }
     .icon-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .large-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.18;
+    }
 
     /* Compact Single-Row Stats Bar */
     .stats-grid {
@@ -721,20 +720,20 @@
 </head>
 <body>
   <div class="container">
-    <header>
-      <div class="title-group">
-        <h1 id="pageTitle">Personal Library</h1>
+    <header class="ios-header">
+      <div class="top-utility-bar">
         <div class="sync-status">
           <span class="status-dot" id="statusDot"></span>
           <span id="statusText">Loading catalog...</span>
           <span class="sync-sep">·</span>
-          <button class="version-badge" id="versionBtn" type="button" title="View Version History" aria-label="View Version History">v1.4</button>
+          <button class="version-badge" id="versionBtn" type="button" title="View Version History" aria-label="View Version History">v1.5</button>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="syncBtn" title="Sync from Google Sheet" aria-label="Sync from Google Sheet">↻ Sync</button>
+          <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌙</button>
         </div>
       </div>
-      <div class="header-actions">
-        <button class="icon-btn" id="syncBtn" title="Sync from Google Sheet" aria-label="Sync from Google Sheet">↻ Sync</button>
-        <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌙</button>
-      </div>
+      <h1 class="large-title" id="pageTitle">Personal Library</h1>
     </header>
 
     <section class="stats-grid" id="statsGrid">
@@ -798,7 +797,7 @@
   </dialog>
 
   <script>
-    const APP_VERSION = 'v1.4';
+    const APP_VERSION = 'v1.5';
     const CATALOG_CSV_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Catalog";
     const NOVELS_CSV_URL = "https://docs.google.com/spreadsheets/d/1ABovXehFk-HIWvUA3Bmgvph3rbt6oZsqAHqyVP7ouXM/gviz/tq?tqx=out:csv&sheet=Novels";
 
@@ -808,8 +807,8 @@
     const STORAGE_KEY_THEME = 'personal_library_theme_v1';
 
     const FALLBACK_BOOKS = [{"shelf": "British Classics", "title": "Pride and Prejudice", "author": "Jane Austen", "top100": true, "rank": 1, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Sense and Sensibility", "author": "Jane Austen", "top100": true, "rank": 76, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Jane Eyre", "author": "Charlotte Brontë", "top100": true, "rank": 10, "revision": 2, "read": false}, {"shelf": "British Classics", "title": "Wuthering Heights", "author": "Emily Brontë", "top100": true, "rank": 71, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Alice in Wonderland", "author": "Lewis Carroll", "top100": false, "rank": null, "revision": 2, "read": false}, {"shelf": "British Classics", "title": "Robinson Crusoe", "author": "Daniel Defoe", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "A Christmas Carol", "author": "Charles Dickens", "top100": true, "rank": 78, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "A Tale of Two Cities", "author": "Charles Dickens", "top100": true, "rank": 57, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "David Copperfield", "author": "Charles Dickens", "top100": true, "rank": 83, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Great Expectations", "author": "Charles Dickens", "top100": true, "rank": 33, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Hard Times", "author": "Charles Dickens", "top100": true, "rank": 100, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Oliver Twist", "author": "Charles Dickens", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Ulysses", "author": "James Joyce", "top100": true, "rank": 49, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "Lady Chatterley's Lover", "author": "D. H. Lawrence", "top100": true, "rank": 46, "revision": 1, "read": false}, {"shelf": "British Classics", "title": "1984", "author": "George Orwell", "top100": true, "rank": 25, "revision": 1, "read": false}, {"shelf": "World Classics", "title": "Don Quixote", "author": "Miguel de Cervantes", "top100": true, "rank": 68, "revision": 2, "read": false}, {"shelf": "World Classics", "title": "Crime and Punishment", "author": "Fyodor Dostoyevsky", "top100": true, "rank": 11, "revision": 2, "read": false}, {"shelf": "World Classics", "title": "The Great Gatsby", "author": "F. Scott Fitzgerald", "top100": true, "rank": 3, "revision": 2, "read": false}, {"shelf": "World Classics", "title": "Les Misérables", "author": "Victor Hugo", "top100": true, "rank": 16, "revision": 1, "read": false}, {"shelf": "World Classics", "title": "To Kill a Mockingbird", "author": "Harper Lee", "top100": true, "rank": 2, "revision": 1, "read": false}, {"shelf": "World Classics", "title": "Moby-Dick", "author": "Herman Melville", "top100": true, "rank": 17, "revision": 2, "read": false}, {"shelf": "World Classics", "title": "Anna Karenina", "author": "Leo Tolstoy", "top100": true, "rank": 59, "revision": 1, "read": false}, {"shelf": "World Classics", "title": "War and Peace", "author": "Leo Tolstoy", "top100": true, "rank": 32, "revision": 2, "read": false}, {"shelf": "World Classics", "title": "The Adventures of Huckleberry Finn", "author": "Mark Twain", "top100": true, "rank": 73, "revision": 1, "read": false}, {"shelf": "World Classics", "title": "The Adventures of Tom Sawyer", "author": "Mark Twain", "top100": false, "rank": null, "revision": 2, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Complete Sherlock Holmes Collection", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Lost World", "author": "Arthur Conan Doyle", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Count of Monte Cristo", "author": "Alexandre Dumas", "top100": true, "rank": 47, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Three Musketeers", "author": "Alexandre Dumas", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "Around the World in 80 Days", "author": "Jules Verne", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Invisible Man", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Mystery & Adventure", "title": "The Time Machine", "author": "H. G. Wells", "top100": true, "rank": 63, "revision": 2, "read": false}, {"shelf": "Mystery & Adventure", "title": "The War of the Worlds", "author": "H. G. Wells", "top100": false, "rank": null, "revision": 2, "read": false}, {"shelf": "Self-Improvement", "title": "Jonathan Livingston Seagull", "author": "Richard Bach", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Self-Improvement", "title": "How to Win Friends and Influence People", "author": "Dale Carnegie", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Self-Improvement", "title": "The Alchemist", "author": "Paulo Coelho", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Self-Improvement", "title": "Men Are from Mars, Women Are from Venus", "author": "John Gray", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Self-Improvement", "title": "Zero to One", "author": "Peter Thiel", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Self-Improvement", "title": "Bulletproof Memory", "author": "(Memory & Study Guide)", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "History & Biography", "title": "History of Cleopatra, Queen of Egypt", "author": "Jacob Abbott", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "History & Biography", "title": "Freedom at Midnight", "author": "Larry Collins & Dominique Lapierre", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "History & Biography", "title": "The Making of a Nation: The Beginnings of Israel's History", "author": "Charles Foster Kent", "top100": false, "rank": null, "revision": 1, "read": false}, {"shelf": "Religion & Faith", "title": "All About Jesus", "author": "Roger Quy", "top100": false, "rank": null, "revision": 1, "read": false}];
-    const FALLBACK_NOVELS = [{"series": "Harry Potter", "bookNum": 1, "title": "Philosopher's Stone", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 2, "title": "Chamber of Secrets", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 3, "title": "Prisoner of Azkaban", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 4, "title": "Goblet of Fire", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 5, "title": "Order of the Phoenix", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 6, "title": "Half-Blood Prince", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "Harry Potter", "bookNum": 7, "title": "Deathly Hallows", "author": "J. K. Rowling", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 1, "title": "The Tower Treasure", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 2, "title": "The House on the Cliff", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 3, "title": "The Secret of the Old Mill", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 4, "title": "The Missing Chums", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 5, "title": "Hunting for Hidden Gold", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 6, "title": "The Shore Road Mystery", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 7, "title": "The Secret of the Caves", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 8, "title": "The Mystery of Cabin Island", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 9, "title": "The Great Airport Mystery", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "Dark Skies Saga", "bookNum": 1, "title": "Echoes of the Dark Sun", "author": "Joseph A. Sackett", "revision": 1, "read": false}, {"series": "Dark Skies Saga", "bookNum": 2, "title": "Dark Horizon", "author": "Joseph A. Sackett", "revision": 1, "read": false}, {"series": "Dark Skies Saga", "bookNum": 3, "title": "Veiled Shadows", "author": "Joseph A. Sackett", "revision": 1, "read": false}];
-    const CHANGELOG = [{"version": "v1.4", "title": "Read Status, Progress Tracking & Version History", "changes": ["Added Read (Yes/No) sync support with softened completed rows and a dedicated right-aligned bookmark ribbon icon.", "Added shelf/series read tallies, hairline progress bars, a bold read count in Total Books, and this tappable version badge; removed Top 100 rank pills from rows."]}, {"version": "v1.3", "title": "Bottom Navigation & Book Spine Redesign", "changes": ["Moved Library | Novels to a frosted-glass bottom tab bar and added informative subtitles to collapsed shelves and series.", "Replaced table rows with the Slim Book Spine list for both Library and Novels."]}, {"version": "v1.2", "title": "Novels Section & Dark Mode", "changes": ["Added a separate Novels view backed by a second Google Sheet tab, grouped by series and sorted by Book #.", "Replaced the settings icon with a system-aware Dark Mode toggle and tightened spacing with shelves collapsed by default."]}, {"version": "v1.1", "title": "Revision Tracking & Two-Row Controls", "changes": ["Added Revision column support and a Recent filter to view only the latest batch of added books.", "Moved the search bar to a full-width top row with Top 100 Only, Recent, and Expand All on the second row."]}, {"version": "v1.0", "title": "Initial Standalone PWA", "changes": ["Launched standalone installable PWA on GitHub Pages with live Google Sheets CSV sync, offline caching, expandable shelves, search, and Penguin Top 100 tracking."]}];
+    const FALLBACK_NOVELS = [{"series": "Harry Potter", "bookNum": 1, "title": "Philosopher's Stone", "author": "J. K. Rowling", "revision": 1, "read": true}, {"series": "Harry Potter", "bookNum": 2, "title": "Chamber of Secrets", "author": "J. K. Rowling", "revision": 1, "read": true}, {"series": "Harry Potter", "bookNum": 3, "title": "Prisoner of Azkaban", "author": "J. K. Rowling", "revision": 1, "read": true}, {"series": "Harry Potter", "bookNum": 4, "title": "Goblet of Fire", "author": "J. K. Rowling", "revision": 1, "read": true}, {"series": "Harry Potter", "bookNum": 5, "title": "Order of the Phoenix", "author": "J. K. Rowling", "revision": 1, "read": true}, {"series": "Harry Potter", "bookNum": 6, "title": "Half-Blood Prince", "author": "J. K. Rowling", "revision": 1, "read": true}, {"series": "Harry Potter", "bookNum": 7, "title": "Deathly Hallows", "author": "J. K. Rowling", "revision": 1, "read": true}, {"series": "The Hardy Boys", "bookNum": 1, "title": "The Tower Treasure", "author": "Franklin W. Dixon", "revision": 1, "read": true}, {"series": "The Hardy Boys", "bookNum": 2, "title": "The House on the Cliff", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 3, "title": "The Secret of the Old Mill", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 4, "title": "The Missing Chums", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 5, "title": "Hunting for Hidden Gold", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 6, "title": "The Shore Road Mystery", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 7, "title": "The Secret of the Caves", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 8, "title": "The Mystery of Cabin Island", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "The Hardy Boys", "bookNum": 9, "title": "The Great Airport Mystery", "author": "Franklin W. Dixon", "revision": 1, "read": false}, {"series": "Dark Skies Saga", "bookNum": 1, "title": "Echoes of the Dark Sun", "author": "Joseph A. Sackett", "revision": 1, "read": false}, {"series": "Dark Skies Saga", "bookNum": 2, "title": "Dark Horizon", "author": "Joseph A. Sackett", "revision": 1, "read": false}, {"series": "Dark Skies Saga", "bookNum": 3, "title": "Veiled Shadows", "author": "Joseph A. Sackett", "revision": 1, "read": false}];
+    const CHANGELOG = [{"version": "v1.5", "title": "iOS Top Utility Bar & Safe-Area Polish", "changes": ["Moved sync status, version badge, Sync button, and Dark Mode toggle into a slim native iOS top utility bar with improved Dynamic Island / status bar clearance.", "Placed Personal Library and Novel Series as dedicated full-width large serif headings below the utility bar so titles are never clipped."]}, {"version": "v1.4", "title": "Read Status, Progress Tracking & Version History", "changes": ["Added Read (Yes/No) sync support with softened completed rows and a dedicated right-aligned bookmark ribbon icon.", "Added shelf/series read tallies, hairline progress bars, a bold read count in Total Books, and this tappable version badge; removed Top 100 rank pills from rows."]}, {"version": "v1.3", "title": "Bottom Navigation & Book Spine Redesign", "changes": ["Moved Library | Novels to a frosted-glass bottom tab bar and added informative subtitles to collapsed shelves and series.", "Replaced table rows with the Slim Book Spine list for both Library and Novels."]}, {"version": "v1.2", "title": "Novels Section & Dark Mode", "changes": ["Added a separate Novels view backed by a second Google Sheet tab, grouped by series and sorted by Book #.", "Replaced the settings icon with a system-aware Dark Mode toggle and tightened spacing with shelves collapsed by default."]}, {"version": "v1.1", "title": "Revision Tracking & Two-Row Controls", "changes": ["Added Revision column support and a Recent filter to view only the latest batch of added books.", "Moved the search bar to a full-width top row with Top 100 Only, Recent, and Expand All on the second row."]}, {"version": "v1.0", "title": "Initial Standalone PWA", "changes": ["Launched standalone installable PWA on GitHub Pages with live Google Sheets CSV sync, offline caching, expandable shelves, search, and Penguin Top 100 tracking."]}];
 
     const RIBBON_SVG = `<svg class="ribbon-icon" viewBox="0 0 24 24" fill="currentColor" aria-label="Read"><path d="M6 3a2 2 0 0 0-2 2v16l8-4.5L20 21V5a2 2 0 0 0-2-2H6z"/></svg>`;
 
