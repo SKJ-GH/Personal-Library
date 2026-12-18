@@ -65,6 +65,10 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+The run writes a detailed HTML report to `reports/cucumber-report.html`, including each
+scenario and its passed/failed status. In GitHub Actions, download the `cucumber-ui-report`
+artifact from the workflow run to view it.
+
 The browser suite serves the app locally and stubs Google Sheets with fixture catalogs, so it
 does not need network access or modify live data. Scenarios cover catalog summaries, search,
 filters and their combinations, shelf/series navigation and expansion, reading order, theme
